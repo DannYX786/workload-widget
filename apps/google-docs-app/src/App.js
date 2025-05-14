@@ -60,6 +60,8 @@ const App = () => {
   var defaulturl = 'https://www.loom.com/share/6498b98ac5f0420d81bfdc223f70a607?sid=2f14a612-b0e6-4e4c-bec0-1a814e0457e2';
   var matchingSequence = /\/d\/([a-zA-Z0-9-_]+)/;
   var ifEditing = true;
+  /\/d\/([a-zA-Z0-9_-]+)/;
+  
 
   var appName = 'Google Docs Embed for monday';
   var dashUrl = 'Google docs';
