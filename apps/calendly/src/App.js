@@ -10,6 +10,7 @@ const App = () => {
   const [fontCol, setFontCol] = useState('#ffffff');
   const [bgCol, setBgCol] = useState('#181b34');
   const [view, setView] = useState(false);
+  const [userid,setuserid]=useState('1');
   const monday = mondaySdk();
 
   monday.setApiVersion("2023-10");
@@ -36,6 +37,7 @@ const App = () => {
     monday.get('context').then(res => {
 
       const isViewOnly = res.data?.user?.isViewOnly;
+      setuserid(res.data?.user?.id );
       setView(isViewOnly);
       console.log("The isviewOnly parameter is set to ", isViewOnly);
 
@@ -87,7 +89,7 @@ const App = () => {
         ) : (
           <Header fontCol={fontCol} bgCol={bgCol} defaulturl={defaulturl} matchingSequence={matchingSequence}
            ifEditing={ifEditing} logo={logo} appName={appName} 
-          dashUrl={dashUrl} docLink={docLink} decodePart1={decodePart1} decodePart2={decodePart2} cookiepolicy={cookiepolicy}/>
+          dashUrl={dashUrl} docLink={docLink} decodePart1={decodePart1} decodePart2={decodePart2} cookiepolicy={cookiepolicy} userid={userid} />
         )}
 
 

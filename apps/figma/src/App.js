@@ -10,6 +10,7 @@ const App = () => {
   const [fontCol, setFontCol] = useState('#ffffff');
   const [bgCol, setBgCol] = useState('#181b34');
   const [view, setView] = useState(false);
+  const [userid,setuserid]=useState();
   const monday = mondaySdk();
 
   monday.setApiVersion("2023-10");
@@ -37,6 +38,8 @@ const App = () => {
 
       const isViewOnly = res.data?.user?.isViewOnly;
       setView(isViewOnly);
+      setuserid(res.data?.user?.id );
+      console.log("The user id is:",userid);
       console.log("The isviewOnly parameter is set to ", isViewOnly);
 
       const col = res.data['theme'];
@@ -83,10 +86,10 @@ const App = () => {
       <div className="Container" style={{ backgroundColor: bgCol }}>
         {view ? (
           <ViewPage fontCol={fontCol} bgCol={bgCol} />
-        ) : (
+        ) : userid && (
           <Header fontCol={fontCol} bgCol={bgCol} defaulturl={defaulturl} matchingSequence={matchingSequence}
            ifEditing={ifEditing} logo={logo} appName={appName} 
-          dashUrl={dashUrl} docLink={docLink} decodePart1={decodePart1} decodePart2={decodePart2} cookiepolicy={cookiepolicy} />
+          dashUrl={dashUrl} docLink={docLink} decodePart1={decodePart1} decodePart2={decodePart2} cookiepolicy={cookiepolicy} userid={userid} />
         )}
 
 

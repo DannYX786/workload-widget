@@ -32,7 +32,9 @@ const Header = _ref => {
     docLink,
     decodePart1,
     decodePart2,
-    cookiepolicy
+    cookiepolicy,
+    userid,
+    cookielist
   } = _ref;
   const monday = (0, _mondaySdkJs.default)();
   monday.setApiVersion("2023-10");
@@ -70,19 +72,28 @@ const Header = _ref => {
   }
 
   // Load the stored cookie consent value when the app loads
+  // Load the stored cookie consent value when the app loads
   (0, _react.useEffect)(() => {
-    monday.storage.getItem('cookieConsent').then(res => {
-      var _res$data;
-      const value = (_res$data = res.data) === null || _res$data === void 0 ? void 0 : _res$data.value;
-      console.log('Stored Cookie Consent:', value);
-      setCookieConsent(value !== null && value !== void 0 ? value : false); // default to false if undefined
-      setIsConsentFetched(true); // mark as fetched
-    });
-  }, []);
+    console.log("Accepted user ids:", cookielist);
+    if (Array.isArray(cookielist) && cookielist.includes(userid)) {
+      setCookieConsent(true);
+      console.log("The cookieConsent is true for userid:", userid);
+    }
+    setIsConsentFetched(true);
+  });
   const handleAccept = () => {
-    setCookieConsent(true);
-    monday.storage.setItem('cookieConsent', true).then(() => {
-      console.log('Cookie Consent set to true');
+    if (userid === null) return;
+    var rawValue = cookielist;
+    if (!cookielist.includes(userid)) {
+      rawValue.push(userid);
+      setCookieConsent(true);
+      console.log("The cookieConsent is true for userid:", userid);
+    }
+
+    // Save as stringified array
+    monday.storage.setItem("cookieConsentList", JSON.stringify(rawValue)).then(() => {
+      console.log("✅ Updated Cookie Consent List:", rawValue);
+      setCookieConsent(true);
     });
   };
   (0, _react.useEffect)(() => {
@@ -91,45 +102,45 @@ const Header = _ref => {
   }, [embedUrl]);
   (0, _react.useEffect)(() => {
     monday.storage.instance.getItem('url').then(res => {
-      var _res$data2;
-      const value = (_res$data2 = res.data) === null || _res$data2 === void 0 ? void 0 : _res$data2.value;
+      var _res$data;
+      const value = (_res$data = res.data) === null || _res$data === void 0 ? void 0 : _res$data.value;
       console.log(value);
       setStoredUrl(value !== null && value !== void 0 ? value : ''); // Provide a default value if undefined
     });
     monday.storage.instance.getItem('height').then(res => {
-      var _res$data3;
-      const value = (_res$data3 = res.data) === null || _res$data3 === void 0 ? void 0 : _res$data3.value;
+      var _res$data2;
+      const value = (_res$data2 = res.data) === null || _res$data2 === void 0 ? void 0 : _res$data2.value;
       console.log(value);
       setStoredHeight(value !== null && value !== void 0 ? value : 0); // Provide a sensible default, e.g., 0 for numbers
     });
     monday.storage.instance.getItem('width').then(res => {
-      var _res$data4;
-      const value = (_res$data4 = res.data) === null || _res$data4 === void 0 ? void 0 : _res$data4.value;
+      var _res$data3;
+      const value = (_res$data3 = res.data) === null || _res$data3 === void 0 ? void 0 : _res$data3.value;
       console.log(value);
       setStoredWidth(value !== null && value !== void 0 ? value : 0);
     });
     monday.storage.instance.getItem('show').then(res => {
-      var _res$data5;
-      const value = (_res$data5 = res.data) === null || _res$data5 === void 0 ? void 0 : _res$data5.value;
+      var _res$data4;
+      const value = (_res$data4 = res.data) === null || _res$data4 === void 0 ? void 0 : _res$data4.value;
       console.log(value);
       setStoredShow(value !== null && value !== void 0 ? value : false); // Provide default, e.g., false for booleans
     });
     monday.storage.instance.getItem('submitted').then(res => {
-      var _res$data6;
-      const value = (_res$data6 = res.data) === null || _res$data6 === void 0 ? void 0 : _res$data6.value;
+      var _res$data5;
+      const value = (_res$data5 = res.data) === null || _res$data5 === void 0 ? void 0 : _res$data5.value;
       console.log(value);
       setStoredSubmitted(value !== null && value !== void 0 ? value : false);
     });
     monday.storage.instance.getItem('showEdit').then(res => {
-      var _res$data7;
-      const value = (_res$data7 = res.data) === null || _res$data7 === void 0 ? void 0 : _res$data7.value;
+      var _res$data6;
+      const value = (_res$data6 = res.data) === null || _res$data6 === void 0 ? void 0 : _res$data6.value;
       console.log(value);
       setStoredShowEdit(value !== null && value !== void 0 ? value : false);
     });
     if (ifEditing) {
       monday.storage.instance.getItem('isEditing').then(res => {
-        var _res$data8;
-        const value = (_res$data8 = res.data) === null || _res$data8 === void 0 ? void 0 : _res$data8.value;
+        var _res$data7;
+        const value = (_res$data7 = res.data) === null || _res$data7 === void 0 ? void 0 : _res$data7.value;
         console.log(value);
         setStoredisEditing(value !== null && value !== void 0 ? value : false);
       });

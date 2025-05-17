@@ -59,6 +59,11 @@ const App = () => {
   // var isViewOnly = false;
   var defaulturl = 'https://www.loom.com/share/41f37898926845b797fca215f04ce57c?sid=9d964a3a-cb25-46ff-8dad-2f88fa01e7fb';
   var matchingSequence = /\/d\/([a-zA-Z0-9_-]+)/;
+//calendar: /(?:calendar\.google\.com\/calendar\/(?:u\/\d+\/)?embed\?src=)([^&]+)/
+//docs: same
+//sheets: same
+//forms: /\/d\/e\/([^\/]+)/
+//slides: /\/d\/(.+?)\//;
   var ifEditing = true;
 
   var appName = 'Google Apps Embed for monday';

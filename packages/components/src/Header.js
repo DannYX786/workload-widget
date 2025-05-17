@@ -12,7 +12,7 @@ import mondaySdk from 'monday-sdk-js';
 //const Player = ( {fontCol, bgCol,defaulturl,matchingSequence,ifEditing,logo,appName,dashUrl,docLink} ) => {
 
 
-const Header = ({ fontCol, bgCol, defaulturl, matchingSequence, ifEditing, logo, appName, dashUrl, docLink, decodePart1, decodePart2, cookiepolicy }) => {
+const Header = ({ fontCol, bgCol, defaulturl, matchingSequence, ifEditing, logo, appName, dashUrl, docLink, decodePart1, decodePart2, cookiepolicy,userid ,cookielist}) => {
 
   const monday = mondaySdk();
   monday.setApiVersion("2023-10");
@@ -54,21 +54,43 @@ const Header = ({ fontCol, bgCol, defaulturl, matchingSequence, ifEditing, logo,
   }
  
  // Load the stored cookie consent value when the app loads
+// Load the stored cookie consent value when the app loads
 useEffect(() => {
-  monday.storage.getItem('cookieConsent').then((res) => {
-    const value = res.data?.value;
-    console.log('Stored Cookie Consent:', value);
-    setCookieConsent(value ?? false); // default to false if undefined
-    setIsConsentFetched(true); // mark as fetched
-  });
-}, []);
+  
+console.log("Accepted user ids:",cookielist);
+    if(Array.isArray(cookielist) && cookielist.includes(userid)){
+      setCookieConsent(true);
+      console.log("The cookieConsent is true for userid:", userid);
 
-  const handleAccept = () => {
-    setCookieConsent(true);
-    monday.storage.setItem('cookieConsent', true).then(() => {
-      console.log('Cookie Consent set to true');
-    });
-  };
+    }
+    setIsConsentFetched(true);
+  });
+
+
+
+const handleAccept = () => {
+  if (userid === null) return;
+
+  
+var rawValue = cookielist
+    if(!cookielist.includes(userid)){
+      rawValue.push(userid)
+      setCookieConsent(true);
+      console.log("The cookieConsent is true for userid:", userid);
+
+    }
+
+      // Save as stringified array
+      monday.storage.setItem("cookieConsentList", JSON.stringify(rawValue)).then(() => {
+        console.log("✅ Updated Cookie Consent List:", rawValue);
+        setCookieConsent(true);
+      });
+      
+    } ;
+  
+
+
+
 
 
   useEffect(() => {

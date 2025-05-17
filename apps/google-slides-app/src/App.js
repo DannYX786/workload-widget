@@ -10,6 +10,8 @@ const App = () => {
   const [fontCol, setFontCol] = useState('#ffffff');
   const [bgCol, setBgCol] = useState('#181b34');
   const [view, setView] = useState(false);
+  const [userid, setuserid] = useState(null);
+  const [cookielist, setcookielist] = useState(null);
   const monday = mondaySdk();
 
   monday.setApiVersion("2023-10");
@@ -30,21 +32,41 @@ const App = () => {
       setFontCol("#ffffff");
     }
   };
+  // setcookielist(['2']);
+  //     setuserid('1');
 
   useEffect(() => {
     // Fetch initial context
+
+    monday.storage.getItem('cookieConsentList').then((storageRes) => {
+      var rawValue = storageRes.data?.value;
+      var parsedvalue = JSON.parse(rawValue)
+      setcookielist(Array.isArray(parsedvalue) ? parsedvalue : Object.values(parsedvalue || {}));
+
+      console.log("The response for cookieconsentlist is", parsedvalue);
+      // console.log("The data type is",typeof(rawValue));
+    });
+
     monday.get('context').then(res => {
+      const id1 = res.data?.user?.id;
+      setuserid(id1);
+      console.log("The userid is set to:", id1);
 
       const isViewOnly = res.data?.user?.isViewOnly;
       setView(isViewOnly);
       console.log("The isviewOnly parameter is set to ", isViewOnly);
 
+
+
       const col = res.data['theme'];
       console.log("Initial theme: ", col);
       updateTheme(col);
 
+
+
     }).catch(err => {
       console.error("Error fetching context: ", err);
+
     });
     const unsubscribe = monday.listen('context', res => {
       const updatedTheme = res.data['theme'];
@@ -58,7 +80,7 @@ const App = () => {
 
   // var isViewOnly = false;
   var defaulturl = 'https://www.loom.com/share/bd8ddab292fa4dae9fbffb8e3672c370?sid=0e7d5d9e-0931-4335-974b-d37a068233c2';
-  var matchingSequence =/\/d\/(.+?)\//;
+  var matchingSequence = /\/d\/(.+?)\//;
   var ifEditing = true;
 
   var appName = 'Google Slides Embed for monday.com';
@@ -66,7 +88,7 @@ const App = () => {
   var docLink = "https://satisfactiondrivers.com/google-slides-documentation";
   var decodePart1 = 'https://docs.google.com/presentation/d/';
   var decodePart2 = '/embed?start=false&loop=false&delayms=3000';
-  var cookiepolicy='https://policies.google.com/privacy'
+  var cookiepolicy = 'https://policies.google.com/privacy'
 
   const handleInputChange = (event) => {
     setInputUrl(event.target.value);
@@ -79,14 +101,14 @@ const App = () => {
 
   return (
     <>
-      
+
       <div className="Container" style={{ backgroundColor: bgCol }}>
         {view ? (
           <ViewPage fontCol={fontCol} bgCol={bgCol} />
-        ) : (
+        ) : userid &&  Array.isArray(cookielist) && (
           <Header fontCol={fontCol} bgCol={bgCol} defaulturl={defaulturl} matchingSequence={matchingSequence}
-           ifEditing={ifEditing} logo={logo} appName={appName} 
-          dashUrl={dashUrl} docLink={docLink} decodePart1={decodePart1} decodePart2={decodePart2} cookiepolicy={cookiepolicy} />
+            ifEditing={ifEditing} logo={logo} appName={appName}
+            dashUrl={dashUrl} docLink={docLink} decodePart1={decodePart1} decodePart2={decodePart2} cookiepolicy={cookiepolicy} userid={userid} cookielist={cookielist} />
         )}
 
 
