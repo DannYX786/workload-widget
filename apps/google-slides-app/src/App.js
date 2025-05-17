@@ -38,6 +38,18 @@ const App = () => {
   useEffect(() => {
     // Fetch initial context
 
+    const isLocal = window.location.hostname === 'localhost';
+
+    if (isLocal) {
+      // Local testing fallback
+      console.warn("⚠️ Running in local mode - using fallback values.");
+      setuserid(23);
+      setcookielist([23]);
+      setView(false); // or true to test ViewPage
+      updateTheme("dark"); // Or any default
+      return; // Exit early — skip Monday SDK calls
+    }
+
     monday.storage.getItem('cookieConsentList').then((storageRes) => {
       var rawValue = storageRes.data?.value;
       var parsedvalue = JSON.parse(rawValue)
