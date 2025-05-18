@@ -45,9 +45,9 @@ const App = () => {
       console.warn("⚠️ Running in local mode - using fallback values.");
       setuserid(23);
       setcookielist([23]);
-      setView(false); // or true to test ViewPage
-      updateTheme("dark"); // Or any default
-      return; // Exit early — skip Monday SDK calls
+      setView(false); 
+      updateTheme("dark");
+      return;
     }
 
     monday.storage.getItem('cookieConsentList').then((storageRes) => {

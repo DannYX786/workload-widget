@@ -10,6 +10,9 @@ const App = () => {
   const [fontCol, setFontCol] = useState('#ffffff');
   const [bgCol, setBgCol] = useState('#181b34');
   const [view, setView] = useState(false);
+  const[userid,setuserid]=useState(null);
+  const [cookielist, setcookielist] = useState(null);
+
   const monday = mondaySdk();
 
   monday.setApiVersion("2023-10");
@@ -32,6 +35,29 @@ const App = () => {
   };
 
   useEffect(() => {
+
+
+    const isLocal = window.location.hostname === 'localhost';
+
+    if (isLocal) {
+      // Local testing fallback
+      console.warn("⚠️ Running in local mode - using fallback values.");
+      setuserid(23);
+      setcookielist([23]);
+      setView(false);
+      updateTheme("dark");
+      return;
+    }
+
+    monday.storage.getItem('cookieConsentList').then((storageRes) => {
+      var rawValue = storageRes.data?.value;
+      var parsedvalue = JSON.parse(rawValue)
+      setcookielist(Array.isArray(parsedvalue) ? parsedvalue : Object.values(parsedvalue || {}));
+
+      console.log("The response for cookieconsentlist is", parsedvalue);
+      // console.log("The data type is",typeof(rawValue));
+    });
+
     // Fetch initial context
     monday.get('context').then(res => {
 
@@ -59,11 +85,11 @@ const App = () => {
   // var isViewOnly = false;
   var defaulturl = 'https://www.loom.com/share/41f37898926845b797fca215f04ce57c?sid=9d964a3a-cb25-46ff-8dad-2f88fa01e7fb';
   var matchingSequence = /\/d\/([a-zA-Z0-9_-]+)/;
-//calendar: /(?:calendar\.google\.com\/calendar\/(?:u\/\d+\/)?embed\?src=)([^&]+)/
-//docs: same
-//sheets: same
-//forms: /\/d\/e\/([^\/]+)/
-//slides: /\/d\/(.+?)\//;
+  //calendar: /(?:calendar\.google\.com\/calendar\/(?:u\/\d+\/)?embed\?src=)([^&]+)/
+  //docs: same
+  //sheets: same
+  //forms: /\/d\/e\/([^\/]+)/
+  //slides: /\/d\/(.+?)\//;
   var ifEditing = true;
 
   var appName = 'Google Apps Embed for monday';
@@ -71,7 +97,7 @@ const App = () => {
   var docLink = "https://satisfactiondrivers.com/google-drive-documentation";
   var decodePart1 = 'https://drive.google.com/file/d/';
   var decodePart2 = '/preview';
-  var cookiepolicy='https://policies.google.com/privacy'
+  var cookiepolicy = 'https://policies.google.com/privacy'
   const handleInputChange = (event) => {
     setInputUrl(event.target.value);
   };
@@ -83,14 +109,14 @@ const App = () => {
 
   return (
     <>
-      
+
       <div className="Container" style={{ backgroundColor: bgCol }}>
         {view ? (
           <ViewPage fontCol={fontCol} bgCol={bgCol} />
-        ) : (
+        ) : userid && Array.isArray(cookielist) && (
           <Header fontCol={fontCol} bgCol={bgCol} defaulturl={defaulturl} matchingSequence={matchingSequence}
-           ifEditing={ifEditing} logo={logo} appName={appName} 
-          dashUrl={dashUrl} docLink={docLink} decodePart1={decodePart1} decodePart2={decodePart2} cookiepolicy={cookiepolicy} />
+            ifEditing={ifEditing} logo={logo} appName={appName}
+            dashUrl={dashUrl} docLink={docLink} decodePart1={decodePart1} decodePart2={decodePart2} cookiepolicy={cookiepolicy} userid={userid} cookielist={cookielist} />
         )}
 
 
