@@ -1,25 +1,18 @@
 import React, { useState, useEffect, useRef } from 'react';
 import './Header.css';
 import mondaySdk from 'monday-sdk-js';
-
-//defaultUrl
-//matching sequence
-//keepediting
-//app logo
-//app name
-//dash url
-//documentation link
-//const Player = ( {fontCol, bgCol,defaulturl,matchingSequence,ifEditing,logo,appName,dashUrl,docLink} ) => {
+import Dropdown from 'react-bootstrap/Dropdown';
 
 
-const Header = ({ fontCol, bgCol, defaulturl, matchingSequence, ifEditing, logo, appName, dashUrl, docLink, decodePart1, decodePart2, cookiepolicy,userid ,cookielist}) => {
+
+const Header = ({ fontCol, bgCol, defaulturl, matchingSequence, ifEditing, logo, appName, dashUrl, docLink, decodePart1, decodePart2, cookiepolicy, userid, cookielist }) => {
 
   const monday = mondaySdk();
   monday.setApiVersion("2023-10");
 
   const matchingSequence2 = /(?:loom\.com\/share\/|loom\.com\/embed\/)([a-zA-Z0-9]+)/;
-
-  const defaultUrl = defaulturl;
+  let defaultUrl;
+   defaultUrl = defaulturl;
   const id = defaultUrl?.match(matchingSequence2)?.[1];
   const defUrl = defaulturl;
 
@@ -46,19 +39,49 @@ const Header = ({ fontCol, bgCol, defaulturl, matchingSequence, ifEditing, logo,
   const [storedisEditing, setStoredisEditing] = useState(false);
   const [cookieConsent, setCookieConsent] = useState(false); // Initially null to indicate not yet checked
   const [loading, setLoading] = useState(true);
-  const [isConsentFetched, setIsConsentFetched] = useState(false); 
+  const [isConsentFetched, setIsConsentFetched] = useState(false);
+  const [app, setApp] = useState("");
+  const [selectedOption, setSelectedOption] = useState("f");
 
   var iscanva = false;
   if (dashUrl == 'Canva') {
     var iscanva = true;
   }
- 
- // Load the stored cookie consent value when the app loads
-// Load the stored cookie consent value when the app loads
-useEffect(() => {
-  
-console.log("Accepted user ids:",cookielist);
-    if(Array.isArray(cookielist) && cookielist.includes(userid)){
+  var isApps = false;
+  if (dashUrl == 'Google Apps') {
+    var isApps = true;
+    const decodePart1Array = ['https://calendar.google.com/calendar/embed?src=', 'https://docs.google.com/document/d/', 'https://docs.google.com/forms/d/e/', 'https://docs.google.com/spreadsheets/d/', 'https://docs.google.com/presentation/d/',''];
+    const decodePart2Array = [null, '/preview', '/viewform?embedded=true', '/preview', '/embed?start=false&loop=false&delayms=3000',''];
+    const matchingSequenceArray = [/(?:calendar\.google\.com\/calendar\/(?:u\/\d+\/)?embed\?src=)([^&]+)/, /\/d\/([a-zA-Z0-9_-]+)/, /\/d\/e\/([^\/]+)/, /\/d\/([a-zA-Z0-9-_]+)/, /\/d\/(.+?)\//,matchingSequence2];
+    const ifEditingArray = [false, true, false, true, true,false]
+    const dashUrlArray = ['Google Calendar', 'Google docs', 'Google Forms', 'Google sheets', 'Google Slides','']
+    const  defaulturlArray= [' https://www.loom.com/share/a459fd6a5f4a44658c05db74031c0393?sid=d5365e77-002a-4bc9-8813-9cad871fa7c1','https://www.loom.com/share/6498b98ac5f0420d81bfdc223f70a607?sid=2f14a612-b0e6-4e4c-bec0-1a814e0457e2','https://www.loom.com/share/de6cfdfa850d41fc939241cf4cb0a243?sid=30edb307-8adb-49f5-b289-28dbdd3eb049','https://www.loom.com/share/e3c820de221b4d7c8551e4783910d5f4','https://www.loom.com/share/bd8ddab292fa4dae9fbffb8e3672c370?sid=0e7d5d9e-0931-4335-974b-d37a068233c2','https://www.loom.com/share/21f9c9c8938645ca8ff6d65f266c69f8?sid=08cb552c-ec9c-48c1-aa48-6f5282ae6599'];
+
+    // Derived values based on selected option index
+
+    const selectedIndex = ["a", "b", "c", "d", "e","f"].indexOf(selectedOption);
+    var decodePart1 = decodePart1Array[selectedIndex];
+    var decodePart2 = decodePart2Array[selectedIndex];
+    var matchingSequence = matchingSequenceArray[selectedIndex];
+    var ifEditing = ifEditingArray[selectedIndex];
+    var dashUrl = dashUrlArray[selectedIndex];
+    if (selectedOption !==-1){
+     defaultUrl = defaulturlArray[selectedIndex];}
+     else{
+      defaultUrl = 'https://www.loom.com/share/bd8ddab292fa4dae9fbffb8e3672c370?sid=0e7d5d9e-0931-4335-974b-d37a068233c2';
+      matchingSequence=matchingSequence2;
+     }
+   
+
+  }
+
+
+  // Load the stored cookie consent value when the app loads
+  // Load the stored cookie consent value when the app loads
+  useEffect(() => {
+
+    console.log("Accepted user ids:", cookielist);
+    if (Array.isArray(cookielist) && cookielist.includes(userid)) {
       setCookieConsent(true);
       console.log("The cookieConsent is true for userid:", userid);
 
@@ -68,26 +91,48 @@ console.log("Accepted user ids:",cookielist);
 
 
 
-const handleAccept = () => {
-  if (userid === null) return;
+  const appLabel = (value) => {
+    switch (value) {
+      case "a": return "Google Calendar";
+      case "b": return "Google Docs";
+      case "c": return "Google Forms";
+      case "d": return "Google Sheets";
+      case "e": return "Google Slides";
+      case "f":
+        default: return "Select an Option";
+     
+    }
+  };
 
-  
-var rawValue = cookielist
-    if(!cookielist.includes(userid)){
+
+
+  const handleAppChange = (value) => {
+    setSelectedOption(value);
+    setApp(value); // This assigns the selected option name to `url`
+    console.log(value);
+    console.log(decodePart1);
+  };
+
+  const handleAccept = () => {
+    if (userid === null) return;
+
+
+    var rawValue = cookielist
+    if (!cookielist.includes(userid)) {
       rawValue.push(userid)
       setCookieConsent(true);
       console.log("The cookieConsent is true for userid:", userid);
 
     }
 
-      // Save as stringified array
-      monday.storage.setItem("cookieConsentList", JSON.stringify(rawValue)).then(() => {
-        console.log("✅ Updated Cookie Consent List:", rawValue);
-        setCookieConsent(true);
-      });
-      
-    } ;
-  
+    // Save as stringified array
+    monday.storage.setItem("cookieConsentList", JSON.stringify(rawValue)).then(() => {
+      console.log("✅ Updated Cookie Consent List:", rawValue);
+      setCookieConsent(true);
+    });
+
+  };
+
 
 
 
@@ -191,7 +236,7 @@ var rawValue = cookielist
         setEmbedUrl(defUrl);
       }
     }
-  }, [storedurl]);
+  }, [storedurl, app]);
 
   useEffect(() => {
     if (storedheight) {
@@ -266,14 +311,14 @@ var rawValue = cookielist
     }
   `;
   document.head.appendChild(styles);
-    useEffect(() => {
-      setLoading(true);
-      const timer = setTimeout(() => {
-        setLoading(false);
-      }, 1500);
-    
-      return () => clearTimeout(timer); // Cleanup in case component unmounts
-    }, [embedUrl]);
+  useEffect(() => {
+    setLoading(true);
+    const timer = setTimeout(() => {
+      setLoading(false);
+    }, 1500);
+
+    return () => clearTimeout(timer); // Cleanup in case component unmounts
+  }, [embedUrl]);
 
   useEffect(() => {
     resetTimeout();
@@ -297,11 +342,11 @@ var rawValue = cookielist
     const cleanUrl = url.trim().replace(/<[^>]*>?/gm, ''); // strips HTML tags
     return cleanUrl;
   }
-  
+
   const handleUrlChange = (event) => {
-    console.log("The input URL is:",event.target.value);
+    console.log("The input URL is:", event.target.value);
     const inputUrl = sanitizeInput(event.target.value);
-    console.log("The input URL after sanitization is:",inputUrl);
+    console.log("The input URL after sanitization is:", inputUrl);
     setUrl(inputUrl);
     monday.storage.instance.setItem("url", inputUrl);
 
@@ -357,36 +402,36 @@ var rawValue = cookielist
   const handleWidthChange = (e) => {
     const sanitizedWidth = sanitizeInput(e.target.value)
     setWidth(sanitizedWidth); // Allow user to type freely
-   
+
   };
 
   const handleHeightChange = (e) => {
-    const sanitizedHeight= sanitizeInput(e.target.value);
+    const sanitizedHeight = sanitizeInput(e.target.value);
     setHeight(sanitizedHeight); // Allow user to type freely
   };
 
   const validateWidth = () => {
-    if ( /^0\d+$/.test(width) || Number(width)<0) {
-      
+    if (/^0\d+$/.test(width) || Number(width) < 0) {
+
       setShowdimWarning(true);
       setShowWarning2(true);
       setWidth(DEFAULT_WIDTH);
     } else {
       setShowdimWarning(false);
       setShowWarning2(false);
-      setWidth(width ? Math.max(Number(width),600) : DEFAULT_WIDTH);
+      setWidth(width ? Math.max(Number(width), 600) : DEFAULT_WIDTH);
     }
   };
 
   const validateHeight = () => {
-    if ( /^0\d+$/.test(height)|| Number(height)<0) {
+    if (/^0\d+$/.test(height) || Number(height) < 0) {
       setShowdimWarning(true);
       setShowWarning2(true);
       setHeight(DEFAULT_HEIGHT);
     } else {
       setShowdimWarning(false);
       setShowWarning2(false);
-      setHeight(height ? Math.max(Number(height),400) : DEFAULT_HEIGHT); 
+      setHeight(height ? Math.max(Number(height), 400) : DEFAULT_HEIGHT);
     }
   };
 
@@ -412,7 +457,7 @@ var rawValue = cookielist
 
   return (
     <div >
-          {isConsentFetched && !cookieConsent && (
+      {isConsentFetched && !cookieConsent && (
         <div className="cookie-overlay">
           <div className="cookie-content">
             <h1>Cookie Consent</h1>
@@ -427,10 +472,10 @@ var rawValue = cookielist
       )}
 
 
-   
+
 
       {(<div className="company">
-        <img src={logo} alt="Company logo" style={{ height: "50px", width: "50px", position:"absolute", left:"0px" }} />
+        <img src={logo} alt="Company logo" style={{ height: "50px", width: "50px", position: "absolute", left: "0px" }} />
         <div className="name" >
           <b><span style={{ whiteSpace: "nowrap", height: "19px", color: fontCol }}>{appName}</span></b>
           <span style={{ height: "16px", textAlign: "left", color: fontCol }}> by Satisfaction Drivers</span>
@@ -455,26 +500,26 @@ var rawValue = cookielist
           }}
           style={{ position: 'relative', width: 'auto', height: 'auto' }}>
           {loading && (
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'center',
-          alignItems: 'center',
-          height: '100px',
-        }}
-      >
-        <div
-          style={{
-            width: '40px',
-            height: '40px',
-            border: '4px solid rgb(255, 255, 255)',
-            borderTop: '4px solid #000',
-            borderRadius: '50%',
-            animation: 'spin 1s linear infinite',
-          }}
-        />
-      </div>
-      )}
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'center',
+                alignItems: 'center',
+                height: '100px',
+              }}
+            >
+              <div
+                style={{
+                  width: '40px',
+                  height: '40px',
+                  border: '4px solid rgb(255, 255, 255)',
+                  borderTop: '4px solid #000',
+                  borderRadius: '50%',
+                  animation: 'spin 1s linear infinite',
+                }}
+              />
+            </div>
+          )}
           <iframe
             ref={iframeRef}
             src={embedUrl}
@@ -491,7 +536,7 @@ var rawValue = cookielist
             frameBorder="0"
             allowFullScreen
             title="Video Player"
-            style={{ marginBottom: "10px", marginRight:"0%" }}
+            style={{ marginBottom: "10px", marginRight: "0%" }}
           ></iframe>
           {submitted && !show && showEdit && (
             <i class="fa-solid fa-pen-to-square fa-xl" onClick={() => {
@@ -629,89 +674,143 @@ var rawValue = cookielist
         </button>
         <br /></>
       )}
-      {!submitted && (
-        <div style={{ display: "flex", justifyContent: "center", width: "600px", position: "sticky", left: "29%" }}>
-          <label style={{ color: fontCol }}>
-            {dashUrl} URL:
-            <input
-              type="text"
-              value={((url === defaultUrl) || (url === defUrl)) ? "" : url}
-              onChange={handleUrlChange}
-            />
-          </label>
-          <label style={{ color: fontCol }}>
-            Width:
-            <input
-              type="number"
-              value={width}
-              onChange={handleWidthChange}  // Allows typing
-              onBlur={validateWidth}        // Validates after user finishes typing
-              style={{ marginLeft: "10px" }}
-            />
-          </label>
+      {!submitted &&
+        (
+          <>
+            {isApps && (
+              <div>
+                <label style={{ color: fontCol }}>
+                  {/* Select Google App: */}
+                  <Dropdown style={{ marginLeft: "16px", display: "inline-block" }}>
+                    <Dropdown.Toggle variant="primary" id="dropdown-app-selector">
+                      {appLabel(app)}
+                    </Dropdown.Toggle>
 
-          <label style={{ color: fontCol }}>
-            Height:
-            <input
-              type="number"
-              value={height}
-              onChange={handleHeightChange} // Allows typing
-              onBlur={validateHeight}       // Validates after user finishes typing
-              style={{ marginLeft: "10px" }}
-            />
-          </label>
+                    <Dropdown.Menu>
+                      <Dropdown.Item onClick={() => handleAppChange("a")}>Google Calendar</Dropdown.Item>
+                      <Dropdown.Item onClick={() => handleAppChange("b")}>Google Docs</Dropdown.Item>
+                      <Dropdown.Item onClick={() => handleAppChange("c")}>Google Forms</Dropdown.Item>
+                      <Dropdown.Item onClick={() => handleAppChange("d")}>Google Sheets</Dropdown.Item>
+                      <Dropdown.Item onClick={() => handleAppChange("e")}>Google Slides</Dropdown.Item>
+                      <Dropdown.Item onClick={() => handleAppChange("f")}>Select an option</Dropdown.Item>
 
-          <button
-            type="button"
-            className="btn btn-primary"
-            onClick={() => { if (!showWarning && url) { setSubmitted(true); setShow(false); setShowEdit(false); monday.storage.instance.setItem("show", show); monday.storage.instance.setItem("submitted", submitted); monday.storage.instance.setItem("showEdit", showEdit); } }}
-            style={{ height: "42px", marginTop: "36px", marginLeft: "80px", width: "100px" }}
-          >
-            Done
-          </button>
-        </div>
-      )}
+                    </Dropdown.Menu>
+                  </Dropdown>
+                </label>
+              </div>
+            )}
+
+
+
+            <div style={{ display: "flex", justifyContent: "center", width: "600px", position: "sticky", left: "29%" }}>
+              <label style={{ color: fontCol }}>
+                {dashUrl} URL:
+                <input
+                  type="text"
+                  value={((url === defaultUrl) || (url === defUrl)) ? "" : url}
+                  onChange={handleUrlChange}
+                />
+              </label>
+              <label style={{ color: fontCol }}>
+                Width:
+                <input
+                  type="number"
+                  value={width}
+                  onChange={handleWidthChange}  // Allows typing
+                  onBlur={validateWidth}        // Validates after user finishes typing
+                  style={{ marginLeft: "10px" }}
+                />
+              </label>
+
+              <label style={{ color: fontCol }}>
+                Height:
+                <input
+                  type="number"
+                  value={height}
+                  onChange={handleHeightChange} // Allows typing
+                  onBlur={validateHeight}       // Validates after user finishes typing
+                  style={{ marginLeft: "10px" }}
+                />
+              </label>
+
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={() => { if (!showWarning && url) { setSubmitted(true); setShow(false); setShowEdit(false); monday.storage.instance.setItem("show", show); monday.storage.instance.setItem("submitted", submitted); monday.storage.instance.setItem("showEdit", showEdit); } }}
+                style={{ height: "42px", marginTop: "36px", marginLeft: "40px", width: "100px" }}
+              >
+                Done
+              </button>
+            </div>
+          </>
+        )}
 
       {show && (
-        <div style={{ display: "flex", justifyContent: "center", width: "600px", position: "sticky", left: "29%" }}>
-          <label style={{ color: fontCol }}>
-            {dashUrl} URL:
-            <input
-              type="text"
-              value={((url === defaultUrl) || (url === defUrl)) ? "" : url}
-              onChange={handleUrlChange}
-              style={{ marginLeft: "10px" }}
-            />
-          </label>
-          <label style={{ color: fontCol }}>
-            Width:
-            <input
-              type="number"
-              value={width}
-              onChange={handleWidthChange}
-              onBlur={validateWidth}
-              style={{ marginLeft: "10px" }}
-            />
-          </label>
-          <label style={{ color: fontCol }}>
-            Height:
-            <input
-              type="number"
-              value={height}
-              onChange={handleHeightChange}
-              onBlur={validateHeight}
-              style={{ marginLeft: "10px" }}
-            />
-          </label>
-          <button
-            type="button"
-            className="btn btn-primary"
-            onClick={() => { if (!showWarning && url) setShow(false); setShowEdit(false); monday.storage.instance.setItem("show", show); monday.storage.instance.setItem("showEdit", showEdit); }}
-            style={{ height: "42px", marginTop: "36px", marginLeft: "80px", width: "100px" }}
-          >
-            Done
-          </button>
-        </div>
+        <>
+          {isApps && (
+            <div>
+              <label style={{ color: fontCol }}>
+                {/* Select Google App: */}
+                <Dropdown style={{ marginLeft: "16px", display: "inline-block" }}>
+                  <Dropdown.Toggle variant="primary" id="dropdown-app-selector">
+                    {appLabel(app)}
+                  </Dropdown.Toggle>
+
+                  <Dropdown.Menu>
+                    <Dropdown.Item onClick={() => handleAppChange("a")}>Google Calendar</Dropdown.Item>
+                    <Dropdown.Item onClick={() => handleAppChange("b")}>Google Docs</Dropdown.Item>
+                    <Dropdown.Item onClick={() => handleAppChange("c")}>Google Forms</Dropdown.Item>
+                    <Dropdown.Item onClick={() => handleAppChange("d")}>Google Sheets</Dropdown.Item>
+                    <Dropdown.Item onClick={() => handleAppChange("e")}>Google Slides</Dropdown.Item>
+                    <Dropdown.Item onClick={() => handleAppChange("f")}>Select an option</Dropdown.Item>
+
+                  </Dropdown.Menu>
+                </Dropdown>
+              </label>
+            </div>
+          )}
+
+
+          <div style={{ display: "flex", justifyContent: "center", width: "600px", position: "sticky", left: "29%" }}>
+            <label style={{ color: fontCol }}>
+              {dashUrl} URL:
+              <input
+                type="text"
+                value={((url === defaultUrl) || (url === defUrl)) ? "" : url}
+                onChange={handleUrlChange}
+                style={{ marginLeft: "10px" }}
+              />
+            </label>
+            <label style={{ color: fontCol }}>
+              Width:
+              <input
+                type="number"
+                value={width}
+                onChange={handleWidthChange}
+                onBlur={validateWidth}
+                style={{ marginLeft: "10px" }}
+              />
+            </label>
+            <label style={{ color: fontCol }}>
+              Height:
+              <input
+                type="number"
+                value={height}
+                onChange={handleHeightChange}
+                onBlur={validateHeight}
+                style={{ marginLeft: "10px" }}
+              />
+            </label>
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={() => { if (!showWarning && url) setShow(false); setShowEdit(false); monday.storage.instance.setItem("show", show); monday.storage.instance.setItem("showEdit", showEdit); }}
+              style={{ height: "42px", marginTop: "36px", marginLeft: "40px", width: "100px" }}
+            >
+              Done
+            </button>
+          </div>
+        </>
       )}
 
       {showWarning && (
@@ -720,13 +819,13 @@ var rawValue = cookielist
         </div>
       )}
 
-{showWarning2 && (
+      {showWarning2 && (
         <div className="alert alert-danger" role="alert" style={{ margin: "5px", width: "600px" }}>
           Enter a valid positive number. Leading zeros are not allowed.
         </div>
       )}
 
-{/* {showdimensionWarning && (
+      {/* {showdimensionWarning && (
         <div className="alert alert-danger" role="alert" style={{ margin: "5px", width: "600px" }}>
           Enter a valid positive number. Leading zeros are not allowed.
         </div>

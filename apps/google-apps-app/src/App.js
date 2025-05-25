@@ -60,6 +60,9 @@ const App = () => {
 
     // Fetch initial context
     monday.get('context').then(res => {
+      const id1 = res.data?.user?.id;
+      setuserid(id1);
+      console.log("The userid is set to:", id1);
 
       const isViewOnly = res.data?.user?.isViewOnly;
       setView(isViewOnly);
@@ -83,7 +86,7 @@ const App = () => {
 
 
   // var isViewOnly = false;
-  var defaulturl = 'https://www.loom.com/share/41f37898926845b797fca215f04ce57c?sid=9d964a3a-cb25-46ff-8dad-2f88fa01e7fb';
+  var defaulturl = 'https://www.loom.com/share/21f9c9c8938645ca8ff6d65f266c69f8?sid=08cb552c-ec9c-48c1-aa48-6f5282ae6599';
   var matchingSequence = /\/d\/([a-zA-Z0-9_-]+)/;
   //calendar: /(?:calendar\.google\.com\/calendar\/(?:u\/\d+\/)?embed\?src=)([^&]+)/
   //docs: same
@@ -94,7 +97,7 @@ const App = () => {
 
   var appName = 'Google Apps Embed for monday';
   var dashUrl = 'Google Apps';
-  var docLink = "https://satisfactiondrivers.com/google-drive-documentation";
+  var docLink = "https://satisfactiondrivers.com/google-apps-documentation/";
   var decodePart1 = 'https://drive.google.com/file/d/';
   var decodePart2 = '/preview';
   var cookiepolicy = 'https://policies.google.com/privacy'
