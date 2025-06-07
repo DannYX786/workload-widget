@@ -10,6 +10,8 @@ const App = () => {
   const [fontCol, setFontCol] = useState('#ffffff');
   const [bgCol, setBgCol] = useState('#181b34');
   const [view, setView] = useState(false);
+  const [userid,setuserid]=useState();
+  const [cookielist, setcookielist] = useState(null);
   const monday = mondaySdk();
 
   monday.setApiVersion("2023-10");
@@ -33,7 +35,33 @@ const App = () => {
 
   useEffect(() => {
     // Fetch initial context
+
+    const isLocal = window.location.hostname === 'localhost';
+
+    if (isLocal) {
+      // Local testing fallback
+      console.warn("⚠️ Running in local mode - using fallback values.");
+      setuserid(23);
+      setcookielist([23]);
+      setView(false);
+      updateTheme("dark"); 
+      return; 
+    }
+
+    monday.storage.getItem('cookieConsentList').then((storageRes) => {
+      var rawValue = storageRes.data?.value;
+      var parsedvalue = JSON.parse(rawValue)
+      setcookielist(Array.isArray(parsedvalue) ? parsedvalue : Object.values(parsedvalue || {}));
+
+      console.log("The response for cookieconsentlist is", parsedvalue);
+      // console.log("The data type is",typeof(rawValue));
+    });
+
     monday.get('context').then(res => {
+
+      const id1 = res.data?.user?.id;
+      setuserid(id1);
+      console.log("The userid is set to:", id1);
 
       const isViewOnly = res.data?.user?.isViewOnly;
       setView(isViewOnly);
@@ -64,7 +92,7 @@ const App = () => {
   var appName = 'Google Sheet for monday.com';
   var dashUrl = 'Google Sheet';
   var docLink = "https://satisfactiondrivers.com/google-sheet-documentation";
-  var decodePart1 = 'https://docs.google.com/spreadsheets/d/'
+  var decodePart1 = 'https://docs.google.com/spreadsheets/d/';
   var decodePart2 = '/preview';
   var cookiepolicy='https://policies.google.com/privacy'
 
@@ -83,10 +111,10 @@ const App = () => {
       <div className="Container" style={{ backgroundColor: bgCol }}>
         {view ? (
           <ViewPage fontCol={fontCol} bgCol={bgCol} />
-        ) : (
+        ) : userid &&  Array.isArray(cookielist) && (
           <Header fontCol={fontCol} bgCol={bgCol} defaulturl={defaulturl} matchingSequence={matchingSequence}
            ifEditing={ifEditing} logo={logo} appName={appName} 
-          dashUrl={dashUrl} docLink={docLink} decodePart1={decodePart1} decodePart2={decodePart2} cookiepolicy={cookiepolicy} />
+          dashUrl={dashUrl} docLink={docLink} decodePart1={decodePart1} decodePart2={decodePart2} cookiepolicy={cookiepolicy} userid={userid} cookielist={cookielist} />
         )}
 
 
