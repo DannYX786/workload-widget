@@ -61,7 +61,10 @@ const Header = _ref => {
     const [isConsentFetched, setIsConsentFetched] = (0, _react.useState)(false);
     const [app, setApp] = (0, _react.useState)("");
     const [selectedOption, setSelectedOption] = (0, _react.useState)("f");
+    const [chkinput, setChkinput] = (0, _react.useState)(false);
+    const [chkadmin, setChkadmin] = (0, _react.useState)("false");
     var iscanva = false;
+    var isadmin = false;
     if (dashUrl == 'Canva') {
       var iscanva = true;
     }
@@ -94,13 +97,29 @@ const Header = _ref => {
     // Load the stored cookie consent value when the app loads
     // Load the stored cookie consent value when the app loads
     (0, _react.useEffect)(() => {
+      if (isApps) {
+        console.log("checking for admins");
+        monday.get('context').then(res => {
+          var _res$data;
+          isadmin = (_res$data = res.data) === null || _res$data === void 0 || (_res$data = _res$data.user) === null || _res$data === void 0 ? void 0 : _res$data.isAdmin;
+          setChkadmin(isadmin);
+          console.log("The isAdmin parameter for user is: ", isadmin);
+          if (isadmin) {
+            console.log("The user is an Admin/Owner ");
+          } else {
+            console.log("The user is not an Admin/Owner");
+          }
+        }).catch(err => {
+          console.error("Error fetching context: ", err);
+        });
+      }
       console.log("Accepted user ids:", cookielist);
       if (Array.isArray(cookielist) && cookielist.includes(userid)) {
         setCookieConsent(true);
         console.log("The cookieConsent is true for userid:", userid);
       }
       setIsConsentFetched(true);
-    });
+    }, []);
     const appLabel = value => {
       switch (value) {
         case "a":
@@ -145,45 +164,45 @@ const Header = _ref => {
     }, [embedUrl]);
     (0, _react.useEffect)(() => {
       monday.storage.instance.getItem('url').then(res => {
-        var _res$data;
-        const value = (_res$data = res.data) === null || _res$data === void 0 ? void 0 : _res$data.value;
+        var _res$data2;
+        const value = (_res$data2 = res.data) === null || _res$data2 === void 0 ? void 0 : _res$data2.value;
         console.log(value);
         setStoredUrl(value !== null && value !== void 0 ? value : ''); // Provide a default value if undefined
       });
       monday.storage.instance.getItem('height').then(res => {
-        var _res$data2;
-        const value = (_res$data2 = res.data) === null || _res$data2 === void 0 ? void 0 : _res$data2.value;
+        var _res$data3;
+        const value = (_res$data3 = res.data) === null || _res$data3 === void 0 ? void 0 : _res$data3.value;
         console.log(value);
         setStoredHeight(value !== null && value !== void 0 ? value : 0); // Provide a sensible default, e.g., 0 for numbers
       });
       monday.storage.instance.getItem('width').then(res => {
-        var _res$data3;
-        const value = (_res$data3 = res.data) === null || _res$data3 === void 0 ? void 0 : _res$data3.value;
+        var _res$data4;
+        const value = (_res$data4 = res.data) === null || _res$data4 === void 0 ? void 0 : _res$data4.value;
         console.log(value);
         setStoredWidth(value !== null && value !== void 0 ? value : 0);
       });
       monday.storage.instance.getItem('show').then(res => {
-        var _res$data4;
-        const value = (_res$data4 = res.data) === null || _res$data4 === void 0 ? void 0 : _res$data4.value;
+        var _res$data5;
+        const value = (_res$data5 = res.data) === null || _res$data5 === void 0 ? void 0 : _res$data5.value;
         console.log(value);
         setStoredShow(value !== null && value !== void 0 ? value : false); // Provide default, e.g., false for booleans
       });
       monday.storage.instance.getItem('submitted').then(res => {
-        var _res$data5;
-        const value = (_res$data5 = res.data) === null || _res$data5 === void 0 ? void 0 : _res$data5.value;
+        var _res$data6;
+        const value = (_res$data6 = res.data) === null || _res$data6 === void 0 ? void 0 : _res$data6.value;
         console.log(value);
         setStoredSubmitted(value !== null && value !== void 0 ? value : false);
       });
       monday.storage.instance.getItem('showEdit').then(res => {
-        var _res$data6;
-        const value = (_res$data6 = res.data) === null || _res$data6 === void 0 ? void 0 : _res$data6.value;
+        var _res$data7;
+        const value = (_res$data7 = res.data) === null || _res$data7 === void 0 ? void 0 : _res$data7.value;
         console.log(value);
         setStoredShowEdit(value !== null && value !== void 0 ? value : false);
       });
       if (ifEditing) {
         monday.storage.instance.getItem('isEditing').then(res => {
-          var _res$data7;
-          const value = (_res$data7 = res.data) === null || _res$data7 === void 0 ? void 0 : _res$data7.value;
+          var _res$data8;
+          const value = (_res$data8 = res.data) === null || _res$data8 === void 0 ? void 0 : _res$data8.value;
           console.log(value);
           setStoredisEditing(value !== null && value !== void 0 ? value : false);
         });
@@ -318,6 +337,7 @@ const Header = _ref => {
       const inputUrl = sanitizeInput(event.target.value);
       console.log("The input URL after sanitization is:", inputUrl);
       setUrl(inputUrl);
+      setChkinput(true);
       monday.storage.instance.setItem("url", inputUrl);
       const loomIdMatch = inputUrl === null || inputUrl === void 0 ? void 0 : inputUrl.match(matchingSequence);
       if (loomIdMatch && (loomIdMatch[1] || loomIdMatch[2])) {
@@ -508,7 +528,7 @@ const Header = _ref => {
         borderRadius: "40px",
         color: 'black'
       }
-    })), ifEditing && show && !showWarning && embedUrl != defUrl && /*#__PURE__*/_react.default.createElement(_react.default.Fragment, null, /*#__PURE__*/_react.default.createElement("button", {
+    })), (ifEditing || isApps && chkadmin) && show && !showWarning && embedUrl != defUrl && /*#__PURE__*/_react.default.createElement(_react.default.Fragment, null, /*#__PURE__*/_react.default.createElement("button", {
       type: "button",
       className: "btn btn-secondary",
       onClick: toggleEditMode,
@@ -555,7 +575,7 @@ const Header = _ref => {
         transition: 'left 0.3s ease',
         boxShadow: '0 2px 5px rgba(0,0,0,0.15)'
       }
-    })), isEditing ? "Edit" : "View"), /*#__PURE__*/_react.default.createElement("br", null)), ifEditing && !submitted && !showWarning && embedUrl != defUrl && /*#__PURE__*/_react.default.createElement(_react.default.Fragment, null, /*#__PURE__*/_react.default.createElement("button", {
+    })), isEditing ? "Edit" : "View"), /*#__PURE__*/_react.default.createElement("br", null)), (ifEditing || isApps && chkadmin) && !submitted && !showWarning && embedUrl != defUrl && /*#__PURE__*/_react.default.createElement(_react.default.Fragment, null, /*#__PURE__*/_react.default.createElement("button", {
       type: "button",
       className: "btn btn-secondary",
       onClick: toggleEditMode,
@@ -674,7 +694,7 @@ const Header = _ref => {
       type: "button",
       className: "btn btn-primary",
       onClick: () => {
-        if (!showWarning && url) {
+        if (!showWarning && url && chkinput) {
           setSubmitted(true);
           setShow(false);
           setShowEdit(false);
@@ -760,7 +780,13 @@ const Header = _ref => {
       type: "button",
       className: "btn btn-primary",
       onClick: () => {
-        if (!showWarning && url) setShow(false);
+        if (!chkinput) {
+          setShowWarning(true);
+          return;
+        }
+        if (!showWarning && url && chkinput) {
+          setShow(false);
+        }
         setShowEdit(false);
         monday.storage.instance.setItem("show", show);
         monday.storage.instance.setItem("showEdit", showEdit);

@@ -12,7 +12,7 @@ const Header = ({ fontCol, bgCol, defaulturl, matchingSequence, ifEditing, logo,
 
   const matchingSequence2 = /(?:loom\.com\/share\/|loom\.com\/embed\/)([a-zA-Z0-9]+)/;
   let defaultUrl;
-   defaultUrl = defaulturl;
+  defaultUrl = defaulturl;
   const id = defaultUrl?.match(matchingSequence2)?.[1];
   const defUrl = defaulturl;
 
@@ -42,44 +42,64 @@ const Header = ({ fontCol, bgCol, defaulturl, matchingSequence, ifEditing, logo,
   const [isConsentFetched, setIsConsentFetched] = useState(false);
   const [app, setApp] = useState("");
   const [selectedOption, setSelectedOption] = useState("f");
+  const [chkinput, setChkinput] = useState(false);
+  const [chkadmin, setChkadmin]=useState("false");
+
 
   var iscanva = false;
+  var isadmin = false;
   if (dashUrl == 'Canva') {
     var iscanva = true;
   }
   var isApps = false;
   if (dashUrl == 'Google Apps') {
+    
     var isApps = true;
-    const decodePart1Array = ['https://calendar.google.com/calendar/embed?src=', 'https://docs.google.com/document/d/', 'https://docs.google.com/forms/d/e/', 'https://docs.google.com/spreadsheets/d/', 'https://docs.google.com/presentation/d/',''];
-    const decodePart2Array = [null, '/preview', '/viewform?embedded=true', '/preview', '/embed?start=false&loop=false&delayms=3000',''];
-    const matchingSequenceArray = [/(?:calendar\.google\.com\/calendar\/(?:u\/\d+\/)?embed\?src=)([^&]+)/, /\/d\/([a-zA-Z0-9_-]+)/, /\/d\/e\/([^\/]+)/, /\/d\/([a-zA-Z0-9-_]+)/, /\/d\/(.+?)\//,matchingSequence2];
-    const ifEditingArray = [false, true, false, true, true,false]
-    const dashUrlArray = ['Google Calendar', 'Google docs', 'Google Forms', 'Google sheets', 'Google Slides','']
-    const  defaulturlArray= [' https://www.loom.com/share/a459fd6a5f4a44658c05db74031c0393?sid=d5365e77-002a-4bc9-8813-9cad871fa7c1','https://www.loom.com/share/6498b98ac5f0420d81bfdc223f70a607?sid=2f14a612-b0e6-4e4c-bec0-1a814e0457e2','https://www.loom.com/share/de6cfdfa850d41fc939241cf4cb0a243?sid=30edb307-8adb-49f5-b289-28dbdd3eb049','https://www.loom.com/share/e3c820de221b4d7c8551e4783910d5f4','https://www.loom.com/share/bd8ddab292fa4dae9fbffb8e3672c370?sid=0e7d5d9e-0931-4335-974b-d37a068233c2','https://www.loom.com/share/21f9c9c8938645ca8ff6d65f266c69f8?sid=08cb552c-ec9c-48c1-aa48-6f5282ae6599'];
+    const decodePart1Array = ['https://calendar.google.com/calendar/embed?src=', 'https://docs.google.com/document/d/', 'https://docs.google.com/forms/d/e/', 'https://docs.google.com/spreadsheets/d/', 'https://docs.google.com/presentation/d/', ''];
+    const decodePart2Array = [null, '/preview', '/viewform?embedded=true', '/preview', '/embed?start=false&loop=false&delayms=3000', ''];
+    const matchingSequenceArray = [/(?:calendar\.google\.com\/calendar\/(?:u\/\d+\/)?embed\?src=)([^&]+)/, /\/d\/([a-zA-Z0-9_-]+)/, /\/d\/e\/([^\/]+)/, /\/d\/([a-zA-Z0-9-_]+)/, /\/d\/(.+?)\//, matchingSequence2];
+    const ifEditingArray = [false, true, false, true, true, false]
+    const dashUrlArray = ['Google Calendar', 'Google docs', 'Google Forms', 'Google sheets', 'Google Slides', '']
+    const defaulturlArray = [' https://www.loom.com/share/a459fd6a5f4a44658c05db74031c0393?sid=d5365e77-002a-4bc9-8813-9cad871fa7c1', 'https://www.loom.com/share/6498b98ac5f0420d81bfdc223f70a607?sid=2f14a612-b0e6-4e4c-bec0-1a814e0457e2', 'https://www.loom.com/share/de6cfdfa850d41fc939241cf4cb0a243?sid=30edb307-8adb-49f5-b289-28dbdd3eb049', 'https://www.loom.com/share/e3c820de221b4d7c8551e4783910d5f4', 'https://www.loom.com/share/bd8ddab292fa4dae9fbffb8e3672c370?sid=0e7d5d9e-0931-4335-974b-d37a068233c2', 'https://www.loom.com/share/21f9c9c8938645ca8ff6d65f266c69f8?sid=08cb552c-ec9c-48c1-aa48-6f5282ae6599'];
 
     // Derived values based on selected option index
 
-    const selectedIndex = ["a", "b", "c", "d", "e","f"].indexOf(selectedOption);
+    const selectedIndex = ["a", "b", "c", "d", "e", "f"].indexOf(selectedOption);
     var decodePart1 = decodePart1Array[selectedIndex];
     var decodePart2 = decodePart2Array[selectedIndex];
     var matchingSequence = matchingSequenceArray[selectedIndex];
     var ifEditing = ifEditingArray[selectedIndex];
     var dashUrl = dashUrlArray[selectedIndex];
-    if (selectedOption !==-1){
-     defaultUrl = defaulturlArray[selectedIndex];}
-     else{
+    if (selectedOption !== -1) {
+      defaultUrl = defaulturlArray[selectedIndex];
+    }
+    else {
       defaultUrl = 'https://www.loom.com/share/bd8ddab292fa4dae9fbffb8e3672c370?sid=0e7d5d9e-0931-4335-974b-d37a068233c2';
-      matchingSequence=matchingSequence2;
-     }
-   
-
+      matchingSequence = matchingSequence2;
+    }
   }
 
 
   // Load the stored cookie consent value when the app loads
   // Load the stored cookie consent value when the app loads
   useEffect(() => {
-
+    if (isApps){
+      console.log("checking for admins");
+      monday.get('context').then(res => {
+       isadmin = res.data?.user?.isAdmin;
+        setChkadmin(isadmin);
+       console.log("The isAdmin parameter for user is: ",isadmin);
+       if(isadmin){
+        console.log("The user is an Admin/Owner ");
+       }
+       else{
+        console.log("The user is not an Admin/Owner");
+       }
+      }).catch(err => {
+        console.error("Error fetching context: ", err);
+      });
+      
+    }
     console.log("Accepted user ids:", cookielist);
     if (Array.isArray(cookielist) && cookielist.includes(userid)) {
       setCookieConsent(true);
@@ -87,7 +107,9 @@ const Header = ({ fontCol, bgCol, defaulturl, matchingSequence, ifEditing, logo,
 
     }
     setIsConsentFetched(true);
-  });
+    
+  }, []);
+
 
 
 
@@ -99,8 +121,8 @@ const Header = ({ fontCol, bgCol, defaulturl, matchingSequence, ifEditing, logo,
       case "d": return "Google Sheets";
       case "e": return "Google Slides";
       case "f":
-        default: return "Select an Option";
-     
+      default: return "Select an Option";
+
     }
   };
 
@@ -348,6 +370,8 @@ const Header = ({ fontCol, bgCol, defaulturl, matchingSequence, ifEditing, logo,
     const inputUrl = sanitizeInput(event.target.value);
     console.log("The input URL after sanitization is:", inputUrl);
     setUrl(inputUrl);
+
+    setChkinput(true);
     monday.storage.instance.setItem("url", inputUrl);
 
     const loomIdMatch = inputUrl?.match(matchingSequence);
@@ -562,7 +586,7 @@ const Header = ({ fontCol, bgCol, defaulturl, matchingSequence, ifEditing, logo,
         </div>
       )}
 
-      {ifEditing && show && !showWarning && (embedUrl != defUrl) && (<>
+      {(ifEditing || (isApps && chkadmin)) && show && !showWarning && (embedUrl != defUrl) && (<>
         <button
           type="button"
           className="btn btn-secondary"
@@ -618,7 +642,7 @@ const Header = ({ fontCol, bgCol, defaulturl, matchingSequence, ifEditing, logo,
         </button>
         <br /></>
       )}
-      {ifEditing && !submitted && !showWarning && (embedUrl != defUrl) && (<>
+      {(ifEditing || (isApps && chkadmin)) && !submitted && !showWarning && (embedUrl != defUrl) && (<>
         <button
           type="button"
           className="btn btn-secondary"
@@ -736,7 +760,7 @@ const Header = ({ fontCol, bgCol, defaulturl, matchingSequence, ifEditing, logo,
               <button
                 type="button"
                 className="btn btn-primary"
-                onClick={() => { if (!showWarning && url) { setSubmitted(true); setShow(false); setShowEdit(false); monday.storage.instance.setItem("show", show); monday.storage.instance.setItem("submitted", submitted); monday.storage.instance.setItem("showEdit", showEdit); } }}
+                onClick={() => { if (!showWarning && url && chkinput) { setSubmitted(true); setShow(false); setShowEdit(false); monday.storage.instance.setItem("show", show); monday.storage.instance.setItem("submitted", submitted); monday.storage.instance.setItem("showEdit", showEdit); } }}
                 style={{ height: "42px", marginTop: "36px", marginLeft: "40px", width: "100px" }}
               >
                 Done
@@ -804,7 +828,7 @@ const Header = ({ fontCol, bgCol, defaulturl, matchingSequence, ifEditing, logo,
             <button
               type="button"
               className="btn btn-primary"
-              onClick={() => { if (!showWarning && url) setShow(false); setShowEdit(false); monday.storage.instance.setItem("show", show); monday.storage.instance.setItem("showEdit", showEdit); }}
+              onClick={() => { if (!chkinput) { setShowWarning(true); return; } if (!showWarning && url && chkinput) { setShow(false); } setShowEdit(false); monday.storage.instance.setItem("show", show); monday.storage.instance.setItem("showEdit", showEdit); }}
               style={{ height: "42px", marginTop: "36px", marginLeft: "40px", width: "100px" }}
             >
               Done

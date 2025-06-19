@@ -93,7 +93,7 @@ const App = () => {
   //sheets: same
   //forms: /\/d\/e\/([^\/]+)/
   //slides: /\/d\/(.+?)\//;
-  var ifEditing = true;
+  var ifEditing = false;
 
   var appName = 'Google Apps Embed for monday';
   var dashUrl = 'Google Apps';
