@@ -43,62 +43,65 @@ const Header = ({ fontCol, bgCol, defaulturl, matchingSequence, ifEditing, logo,
   const [app, setApp] = useState("");
   const [selectedOption, setSelectedOption] = useState("f");
   const [chkinput, setChkinput] = useState(false);
-  const [chkadmin, setChkadmin]=useState("false");
-
+  const [chkadmin, setChkadmin] = useState("false");
+ 
 
   var iscanva = false;
   var isadmin = false;
+
   if (dashUrl == 'Canva') {
-    var iscanva = true;
+  var  iscanva = true;
   }
-  var isApps = false;
-  if (dashUrl == 'Google Apps') {
-    
-    var isApps = true;
-    const decodePart1Array = ['https://calendar.google.com/calendar/embed?src=', 'https://docs.google.com/document/d/', 'https://docs.google.com/forms/d/e/', 'https://docs.google.com/spreadsheets/d/', 'https://docs.google.com/presentation/d/', ''];
-    const decodePart2Array = [null, '/preview', '/viewform?embedded=true', '/preview', '/embed?start=false&loop=false&delayms=3000', ''];
-    const matchingSequenceArray = [/(?:calendar\.google\.com\/calendar\/(?:u\/\d+\/)?embed\?src=)([^&]+)/, /\/d\/([a-zA-Z0-9_-]+)/, /\/d\/e\/([^\/]+)/, /\/d\/([a-zA-Z0-9-_]+)/, /\/d\/(.+?)\//, matchingSequence2];
-    const ifEditingArray = [false, true, false, true, true, false]
-    const dashUrlArray = ['Google Calendar', 'Google docs', 'Google Forms', 'Google sheets', 'Google Slides', '']
-    const defaulturlArray = [' https://www.loom.com/share/a459fd6a5f4a44658c05db74031c0393?sid=d5365e77-002a-4bc9-8813-9cad871fa7c1', 'https://www.loom.com/share/6498b98ac5f0420d81bfdc223f70a607?sid=2f14a612-b0e6-4e4c-bec0-1a814e0457e2', 'https://www.loom.com/share/de6cfdfa850d41fc939241cf4cb0a243?sid=30edb307-8adb-49f5-b289-28dbdd3eb049', 'https://www.loom.com/share/e3c820de221b4d7c8551e4783910d5f4', 'https://www.loom.com/share/bd8ddab292fa4dae9fbffb8e3672c370?sid=0e7d5d9e-0931-4335-974b-d37a068233c2', 'https://www.loom.com/share/21f9c9c8938645ca8ff6d65f266c69f8?sid=08cb552c-ec9c-48c1-aa48-6f5282ae6599'];
 
-    // Derived values based on selected option index
+var isApps=false;
+    if (dashUrl == 'Google Apps') {
 
-    const selectedIndex = ["a", "b", "c", "d", "e", "f"].indexOf(selectedOption);
-    var decodePart1 = decodePart1Array[selectedIndex];
-    var decodePart2 = decodePart2Array[selectedIndex];
-    var matchingSequence = matchingSequenceArray[selectedIndex];
-    var ifEditing = ifEditingArray[selectedIndex];
-    var dashUrl = dashUrlArray[selectedIndex];
-    if (selectedOption !== -1) {
-      defaultUrl = defaulturlArray[selectedIndex];
+     var isApps=true;
+      const decodePart1Array = ['https://calendar.google.com/calendar/embed?src=', 'https://docs.google.com/document/d/', 'https://docs.google.com/forms/d/e/', 'https://docs.google.com/spreadsheets/d/', 'https://docs.google.com/presentation/d/', ''];
+      const decodePart2Array = [null, '/preview', '/viewform?embedded=true', '/preview', '/embed?start=false&loop=false&delayms=3000', ''];
+      const matchingSequenceArray = [/(?:calendar\.google\.com\/calendar\/(?:u\/\d+\/)?embed\?src=)([^&]+)/, /\/d\/([a-zA-Z0-9_-]+)/, /\/d\/e\/([^\/]+)/, /\/d\/([a-zA-Z0-9-_]+)/, /\/d\/(.+?)\//, matchingSequence2];
+      const ifEditingArray = [false, true, false, true, true, false]
+      const dashUrlArray = ['Google Calendar', 'Google docs', 'Google Forms', 'Google sheets', 'Google Slides', '']
+      const defaulturlArray = [' https://www.loom.com/share/a459fd6a5f4a44658c05db74031c0393?sid=d5365e77-002a-4bc9-8813-9cad871fa7c1', 'https://www.loom.com/share/6498b98ac5f0420d81bfdc223f70a607?sid=2f14a612-b0e6-4e4c-bec0-1a814e0457e2', 'https://www.loom.com/share/de6cfdfa850d41fc939241cf4cb0a243?sid=30edb307-8adb-49f5-b289-28dbdd3eb049', 'https://www.loom.com/share/e3c820de221b4d7c8551e4783910d5f4', 'https://www.loom.com/share/bd8ddab292fa4dae9fbffb8e3672c370?sid=0e7d5d9e-0931-4335-974b-d37a068233c2', 'https://www.loom.com/share/21f9c9c8938645ca8ff6d65f266c69f8?sid=08cb552c-ec9c-48c1-aa48-6f5282ae6599'];
+
+      // Derived values based on selected option index
+
+      const selectedIndex = ["a", "b", "c", "d", "e", "f"].indexOf(selectedOption);
+      
+       var decodePart1 = decodePart1Array[selectedIndex];
+       var decodePart2 = decodePart2Array[selectedIndex];
+       var matchingSequence = matchingSequenceArray[selectedIndex];
+       var ifEditing = ifEditingArray[selectedIndex];
+       var dashUrl = dashUrlArray[selectedIndex];
+      if (selectedOption !== -1) {
+        defaultUrl = defaulturlArray[selectedIndex];
+      }
+      else {
+        defaultUrl = 'https://www.loom.com/share/bd8ddab292fa4dae9fbffb8e3672c370?sid=0e7d5d9e-0931-4335-974b-d37a068233c2';
+        matchingSequence = matchingSequence2;
+      }
     }
-    else {
-      defaultUrl = 'https://www.loom.com/share/bd8ddab292fa4dae9fbffb8e3672c370?sid=0e7d5d9e-0931-4335-974b-d37a068233c2';
-      matchingSequence = matchingSequence2;
-    }
-  }
 
 
   // Load the stored cookie consent value when the app loads
   // Load the stored cookie consent value when the app loads
   useEffect(() => {
-    if (isApps){
+    if (isApps) {
       console.log("checking for admins");
       monday.get('context').then(res => {
-       isadmin = res.data?.user?.isAdmin;
+        isadmin = res.data?.user?.isAdmin;
         setChkadmin(isadmin);
-       console.log("The isAdmin parameter for user is: ",isadmin);
-       if(isadmin){
-        console.log("The user is an Admin/Owner ");
-       }
-       else{
-        console.log("The user is not an Admin/Owner");
-       }
+        console.log("The isAdmin parameter for user is: ", isadmin);
+        if (isadmin) {
+          console.log("The user is an Admin/Owner ");
+        }
+        else {
+          console.log("The user is not an Admin/Owner");
+        }
       }).catch(err => {
         console.error("Error fetching context: ", err);
       });
-      
+
     }
     console.log("Accepted user ids:", cookielist);
     if (Array.isArray(cookielist) && cookielist.includes(userid)) {
@@ -107,7 +110,7 @@ const Header = ({ fontCol, bgCol, defaulturl, matchingSequence, ifEditing, logo,
 
     }
     setIsConsentFetched(true);
-    
+
   }, []);
 
 
@@ -130,6 +133,7 @@ const Header = ({ fontCol, bgCol, defaulturl, matchingSequence, ifEditing, logo,
 
   const handleAppChange = (value) => {
     setSelectedOption(value);
+    monday.storage.instance.setItem("selectedOption", value);
     setApp(value); // This assigns the selected option name to `url`
     console.log(value);
     console.log(decodePart1);
@@ -167,19 +171,26 @@ const Header = ({ fontCol, bgCol, defaulturl, matchingSequence, ifEditing, logo,
   useEffect(() => {
     monday.storage.instance.getItem('url').then(res => {
       const value = res.data?.value;
-      console.log(value);
+      console.log("The url stored is:", value);
       setStoredUrl(value ?? ''); // Provide a default value if undefined
+    });
+
+    monday.storage.instance.getItem('selectedOption').then(res => {
+      const value = res.data?.value;
+      console.log("The selectedOption stored is:", value);
+      setSelectedOption(value ?? "f");
+      setApp(value ?? "f");  // Provide a default value if undefined
     });
 
     monday.storage.instance.getItem('height').then(res => {
       const value = res.data?.value;
-      console.log(value);
+      console.log("The height stored is:", value);
       setStoredHeight(value ?? 0); // Provide a sensible default, e.g., 0 for numbers
     });
 
     monday.storage.instance.getItem('width').then(res => {
       const value = res.data?.value;
-      console.log(value);
+      console.log("The width stored is:", value);
       setStoredWidth(value ?? 0);
     });
 
@@ -424,13 +435,16 @@ const Header = ({ fontCol, bgCol, defaulturl, matchingSequence, ifEditing, logo,
   const DEFAULT_HEIGHT = 400;
 
   const handleWidthChange = (e) => {
-    const sanitizedWidth = sanitizeInput(e.target.value)
+    const sanitizedWidth = sanitizeInput(e.target.value);
+    monday.storage.instance.setItem("width", sanitizedWidth);
     setWidth(sanitizedWidth); // Allow user to type freely
 
   };
 
   const handleHeightChange = (e) => {
     const sanitizedHeight = sanitizeInput(e.target.value);
+    monday.storage.instance.setItem("height", sanitizedHeight);
+
     setHeight(sanitizedHeight); // Allow user to type freely
   };
 
@@ -837,7 +851,7 @@ const Header = ({ fontCol, bgCol, defaulturl, matchingSequence, ifEditing, logo,
         </>
       )}
 
-      {showWarning && (
+      {(showWarning ) && (
         <div className="alert alert-danger" role="alert" style={{ margin: "5px", width: "600px" }}>
           Invalid {dashUrl} URL. Please check the link and try again.
         </div>

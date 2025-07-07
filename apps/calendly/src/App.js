@@ -10,7 +10,9 @@ const App = () => {
   const [fontCol, setFontCol] = useState('#ffffff');
   const [bgCol, setBgCol] = useState('#181b34');
   const [view, setView] = useState(false);
-  const [userid,setuserid]=useState('1');
+ 
+   const[userid,setuserid]=useState(null);
+    const [cookielist, setcookielist] = useState(null);
   const monday = mondaySdk();
 
   monday.setApiVersion("2023-10");
@@ -32,12 +34,37 @@ const App = () => {
     }
   };
 
-  useEffect(() => {
+useEffect(() => {
+
+
+    const isLocal = window.location.hostname === 'localhost';
+
+    if (isLocal) {
+      // Local testing fallback
+      console.warn("⚠️ Running in local mode - using fallback values.");
+      setuserid(23);
+      setcookielist([23]);
+      setView(false);
+      updateTheme("dark");
+      return;
+    }
+
+    monday.storage.getItem('cookieConsentList').then((storageRes) => {
+      var rawValue = storageRes.data?.value;
+      var parsedvalue = JSON.parse(rawValue)
+      setcookielist(Array.isArray(parsedvalue) ? parsedvalue : Object.values(parsedvalue || {}));
+
+      console.log("The response for cookieconsentlist is", parsedvalue);
+      // console.log("The data type is",typeof(rawValue));
+    });
+
     // Fetch initial context
     monday.get('context').then(res => {
+      const id1 = res.data?.user?.id;
+      setuserid(id1);
+      console.log("The userid is set to:", id1);
 
       const isViewOnly = res.data?.user?.isViewOnly;
-      setuserid(res.data?.user?.id );
       setView(isViewOnly);
       console.log("The isviewOnly parameter is set to ", isViewOnly);
 
@@ -55,6 +82,7 @@ const App = () => {
     });
     return () => unsubscribe();
   }, []);
+
 
 
 
@@ -85,12 +113,13 @@ const App = () => {
       
       <div className="Container" style={{ backgroundColor: bgCol }}>
         {view ? (
-          <ViewPage fontCol={fontCol} bgCol={bgCol} appName={appName}  />
-        ) : (
+          <ViewPage fontCol={fontCol} bgCol={bgCol} />
+        ) : userid && Array.isArray(cookielist) && (
           <Header fontCol={fontCol} bgCol={bgCol} defaulturl={defaulturl} matchingSequence={matchingSequence}
-           ifEditing={ifEditing} logo={logo} appName={appName} 
-          dashUrl={dashUrl} docLink={docLink} decodePart1={decodePart1} decodePart2={decodePart2} cookiepolicy={cookiepolicy} userid={userid} />
+            ifEditing={ifEditing} logo={logo} appName={appName}
+            dashUrl={dashUrl} docLink={docLink} decodePart1={decodePart1} decodePart2={decodePart2} cookiepolicy={cookiepolicy} userid={userid} cookielist={cookielist} />
         )}
+
 
 
 

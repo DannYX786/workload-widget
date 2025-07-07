@@ -139,6 +139,7 @@ const Header = _ref => {
     };
     const handleAppChange = value => {
       setSelectedOption(value);
+      monday.storage.instance.setItem("selectedOption", value);
       setApp(value); // This assigns the selected option name to `url`
       console.log(value);
       console.log(decodePart1);
@@ -166,43 +167,50 @@ const Header = _ref => {
       monday.storage.instance.getItem('url').then(res => {
         var _res$data2;
         const value = (_res$data2 = res.data) === null || _res$data2 === void 0 ? void 0 : _res$data2.value;
-        console.log(value);
+        console.log("The url stored is:", value);
         setStoredUrl(value !== null && value !== void 0 ? value : ''); // Provide a default value if undefined
       });
-      monday.storage.instance.getItem('height').then(res => {
+      monday.storage.instance.getItem('selectedOption').then(res => {
         var _res$data3;
         const value = (_res$data3 = res.data) === null || _res$data3 === void 0 ? void 0 : _res$data3.value;
-        console.log(value);
+        console.log("The selectedOption stored is:", value);
+        setSelectedOption(value !== null && value !== void 0 ? value : "f");
+        setApp(value !== null && value !== void 0 ? value : "f"); // Provide a default value if undefined
+      });
+      monday.storage.instance.getItem('height').then(res => {
+        var _res$data4;
+        const value = (_res$data4 = res.data) === null || _res$data4 === void 0 ? void 0 : _res$data4.value;
+        console.log("The height stored is:", value);
         setStoredHeight(value !== null && value !== void 0 ? value : 0); // Provide a sensible default, e.g., 0 for numbers
       });
       monday.storage.instance.getItem('width').then(res => {
-        var _res$data4;
-        const value = (_res$data4 = res.data) === null || _res$data4 === void 0 ? void 0 : _res$data4.value;
-        console.log(value);
+        var _res$data5;
+        const value = (_res$data5 = res.data) === null || _res$data5 === void 0 ? void 0 : _res$data5.value;
+        console.log("The width stored is:", value);
         setStoredWidth(value !== null && value !== void 0 ? value : 0);
       });
       monday.storage.instance.getItem('show').then(res => {
-        var _res$data5;
-        const value = (_res$data5 = res.data) === null || _res$data5 === void 0 ? void 0 : _res$data5.value;
+        var _res$data6;
+        const value = (_res$data6 = res.data) === null || _res$data6 === void 0 ? void 0 : _res$data6.value;
         console.log(value);
         setStoredShow(value !== null && value !== void 0 ? value : false); // Provide default, e.g., false for booleans
       });
       monday.storage.instance.getItem('submitted').then(res => {
-        var _res$data6;
-        const value = (_res$data6 = res.data) === null || _res$data6 === void 0 ? void 0 : _res$data6.value;
+        var _res$data7;
+        const value = (_res$data7 = res.data) === null || _res$data7 === void 0 ? void 0 : _res$data7.value;
         console.log(value);
         setStoredSubmitted(value !== null && value !== void 0 ? value : false);
       });
       monday.storage.instance.getItem('showEdit').then(res => {
-        var _res$data7;
-        const value = (_res$data7 = res.data) === null || _res$data7 === void 0 ? void 0 : _res$data7.value;
+        var _res$data8;
+        const value = (_res$data8 = res.data) === null || _res$data8 === void 0 ? void 0 : _res$data8.value;
         console.log(value);
         setStoredShowEdit(value !== null && value !== void 0 ? value : false);
       });
       if (ifEditing) {
         monday.storage.instance.getItem('isEditing').then(res => {
-          var _res$data8;
-          const value = (_res$data8 = res.data) === null || _res$data8 === void 0 ? void 0 : _res$data8.value;
+          var _res$data9;
+          const value = (_res$data9 = res.data) === null || _res$data9 === void 0 ? void 0 : _res$data9.value;
           console.log(value);
           setStoredisEditing(value !== null && value !== void 0 ? value : false);
         });
@@ -383,10 +391,12 @@ const Header = _ref => {
     const DEFAULT_HEIGHT = 400;
     const handleWidthChange = e => {
       const sanitizedWidth = sanitizeInput(e.target.value);
+      monday.storage.instance.setItem("width", sanitizedWidth);
       setWidth(sanitizedWidth); // Allow user to type freely
     };
     const handleHeightChange = e => {
       const sanitizedHeight = sanitizeInput(e.target.value);
+      monday.storage.instance.setItem("height", sanitizedHeight);
       setHeight(sanitizedHeight); // Allow user to type freely
     };
     const validateWidth = () => {
