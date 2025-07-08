@@ -22,11 +22,12 @@ import { DragDropContext, Droppable, Draggable } from 'react-beautiful-dnd';
 import DragIndicator from '@mui/icons-material/DragIndicator';
 import { Worker, Viewer } from '@react-pdf-viewer/core';
 import '@react-pdf-viewer/core/lib/styles/index.css';
+import './form.css'
 
 
 const monday = mondaySdk();
 
-function App() {
+const App=({fontCol, bgCol, logo, appName})=> {
   const [columns, setColumns] = useState([]);
   const [selectedColumns, setSelectedColumns] = useState([]);
   const [selectedSubItem, setSelectedSubItem] = useState(false);
@@ -500,10 +501,25 @@ function App() {
   };
 
   return (
-    <Box sx={{ padding: 2 }}>
-      <Typography variant="h4" gutterBottom>Generate PDF from Selected Columns</Typography>
-      <FormControl variant="outlined" fullWidth margin="normal">
-  <InputLabel>Select Items</InputLabel>
+<>
+    <div className="company">
+      <img src={logo} alt="Company logo" style={{ height: "35px", width: "42px", position: "absolute", left: "0px" }} />
+      <div className="name" >
+        <b><span style={{ whiteSpace: "nowrap", height: "19px", color: fontCol }}>{appName}</span></b>
+        <span style={{ height: "16px", textAlign: "left", color: fontCol }}> by Satisfaction Drivers</span>
+      </div>
+    </div>
+
+    <Box sx={{ padding: 2, color:fontCol}}>
+      <Typography variant="h4" gutterBottom>
+      <label style={{ color: fontCol }}>
+
+        Generate PDF from Selected Columns
+        </label></Typography>
+      <FormControl variant="outlined" fullWidth margin="normal" >
+  <InputLabel style={{ color: fontCol }}>Select Items</InputLabel>
+
+
   <Select
     multiple
     value={selectedItemIds}
@@ -521,7 +537,7 @@ function App() {
 </FormControl>
 
       <FormControl variant="outlined" fullWidth margin="normal">
-        <InputLabel>Select Columns</InputLabel>
+        <InputLabel style={{ color: fontCol }} >Select Columns</InputLabel>
         <Select
           multiple
           value={selectedColumns}
@@ -613,14 +629,20 @@ function App() {
       </DragDropContext>
       
           <Button variant="contained" color="secondary" onClick={handlePreviewPDF} sx={{ marginRight: 3, marginBottom: 2 }}>
+          <label style={{ color: fontCol }}>
+
             Preview PDF
+            </label>
           </Button>
           <Button variant="contained" color="primary" onClick={handleGeneratePDF} sx={{ marginRight: 3, marginBottom: 2 }}>
+          <label style={{ color: fontCol }}>
+
             Generate PDF
+            </label>
           </Button>
         
       <Modal open={isPreviewOpen} onClose={handleClosePreview}>
-        <Box sx={{ width: '80%', height: '80%', margin: 'auto', marginTop: '5%', backgroundColor: 'white', padding: 2, overflow: 'auto' }}>
+        <Box sx={{ width: '80%', height: '80%', margin: 'auto', marginTop: '5%', backgroundColor: bgCol, padding: 2, overflow: 'auto' }}>
           {pdfPreviewUrl && (
             <Worker workerUrl={`https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.worker.min.js`}>
               <Viewer fileUrl={pdfPreviewUrl} />
@@ -628,15 +650,21 @@ function App() {
           )}
           <Box sx={{ display: 'flex', justifyContent: 'space-between', marginTop: '10px' }}>
             <Button variant="contained" color="primary" onClick={handleClosePreview}>
+            <label style={{ color: fontCol }}>
               Close Preview
+              </label>
             </Button>
             <Button variant="contained" color="primary" onClick={handleGeneratePDF}>
+            <label style={{ color: fontCol }}>
+
               Generate PDF
+              </label>
             </Button>
           </Box>
         </Box>
       </Modal>
     </Box>
+    </>
   );
 }
 

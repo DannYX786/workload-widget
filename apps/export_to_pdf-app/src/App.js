@@ -3,7 +3,7 @@ import ViewPage from './viewPage';
 import mondaySdk from 'monday-sdk-js';
 // import { Header } from "@npm-workspace-demo/components"
 // import { Header } from "/packages/components/src/index.js"
-import logo from './trello.png';
+import logo from './export.png';
 import Form from './form';
 const App = () => {
   const [url, setUrl] = useState('');
@@ -78,6 +78,8 @@ const App = () => {
     setUrl(inputUrl);
   };
 
+  var appName = 'Export Items & Subitems to PDF'
+
   return (
     <>
       
@@ -85,7 +87,7 @@ const App = () => {
         {view ? (
           <ViewPage fontCol={fontCol} bgCol={bgCol} />
         ) : (
-          <Form/>
+          <Form  fontCol={fontCol} bgCol={bgCol} appName={appName} logo ={logo} />
         )}
 
 
