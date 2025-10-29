@@ -33,32 +33,23 @@ function App() {
     });
   }, []);
 
-  useEffect(() => {
-    const onMessage = (e) => {
-      if (!e?.data?.type) return;
-      if (e.data.type === 'GOOGLE_AUTH_SUCCESS') refreshStatuses();
-      if (e.data.type === 'MONDAY_AUTH_SUCCESS') refreshStatuses();
-    };
-    window.addEventListener('message', onMessage);
-    return () => window.removeEventListener('message', onMessage);
-  }, [userId]);
-
   const api = useMemo(() => {
-    const client = axios.create({ baseURL: BACKEND_URL });
-    return client;
+    return axios.create({ baseURL: BACKEND_URL });
   }, []);
 
-  const refreshStatuses = async () => {
+  const refreshStatuses = React.useCallback(async () => {
     if (!userId) return;
+    console.log('Refreshing statuses for user:', userId);
     const [g, m, s] = await Promise.all([
       api.get(`/auth/status/${userId}`).then(r => r.data).catch(() => ({ authenticated: false })),
       api.get(`/auth/monday/status/${userId}`).then(r => r.data).catch(() => ({ authenticated: false })),
       api.get(`/api/sync-status/${userId}`).then(r => r.data).catch(() => ({})),
     ]);
+    console.log('Google status:', g);
+    console.log('Monday status:', m);
     setStatus(g);
     setMondayStatus(m);
     if (s?.hasConfig) {
-      // prefill board/cal from server when available
       const cfg = await api.get(`/api/sync-config/${userId}`).then(r => r.data.config).catch(() => null);
       if (cfg) {
         setBoardId(String(cfg.boardId || ''));
@@ -66,9 +57,26 @@ function App() {
         setColumnMappings(cfg.columnMappings || {});
       }
     }
-  };
+  }, [userId, api]);
 
-  useEffect(() => { refreshStatuses(); }, [userId]);
+  useEffect(() => {
+    const onMessage = (e) => {
+      console.log('Received postMessage:', e.data);
+      if (!e?.data?.type) return;
+      if (e.data.type === 'GOOGLE_AUTH_SUCCESS') {
+        console.log('Google auth success, refreshing...');
+        refreshStatuses();
+      }
+      if (e.data.type === 'MONDAY_AUTH_SUCCESS') {
+        console.log('Monday auth success, refreshing...');
+        refreshStatuses();
+      }
+    };
+    window.addEventListener('message', onMessage);
+    return () => window.removeEventListener('message', onMessage);
+  }, [refreshStatuses]);
+
+  useEffect(() => { refreshStatuses(); }, [refreshStatuses]);
 
   const connectGoogle = () => openPopup(`${BACKEND_URL}/auth/google?userId=${encodeURIComponent(userId)}`);
   const connectMonday = () => openPopup(`${BACKEND_URL}/auth/monday?userId=${encodeURIComponent(userId)}`);
