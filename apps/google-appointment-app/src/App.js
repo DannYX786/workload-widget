@@ -1,229 +1,152 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import ViewPage from './viewPage';
+import ConfigurationPanel from './components/ConfigurationPanel';
 import mondaySdk from 'monday-sdk-js';
-import axios from 'axios';
+import './App.css';
 
-const monday = mondaySdk();
-const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
+const App = () => {
+  const [fontCol, setFontCol] = useState('#323338');
+  const [bgCol, setBgCol] = useState('#ffffff');
+  const [isViewOnly, setIsViewOnly] = useState(false);
+  const [userId, setUserId] = useState(null);
+  const [loading, setLoading] = useState(true);
+  
+  const monday = mondaySdk();
+  monday.setApiVersion("2023-10");
 
-const openPopup = (url) => {
-  const width = 520;
-  const height = 640;
-  const left = window.screenX + (window.innerWidth - width) / 2;
-  const top = window.screenY + (window.innerHeight - height) / 2;
-  window.open(url, 'oauth', `width=${width},height=${height},left=${left},top=${top}`);
+  const updateTheme = (theme) => {
+    if (theme === "light") {
+      setBgCol("#ffffff");
+      setFontCol("#323338");
+    } else if (theme === "dark") {
+      setBgCol("#181b34");
+      setFontCol("#ffffff");
+    } else if (theme === "black") {
+      setBgCol("#111111");
+      setFontCol("#ffffff");
+    }
+  };
+
+  useEffect(() => {
+    // Fetch initial context
+    monday.get('context').then(res => {
+      console.log('Monday context:', res.data);
+
+      // Check if user is view-only
+      const viewOnly = res.data?.user?.isViewOnly;
+      setIsViewOnly(viewOnly);
+      console.log("The isViewOnly parameter is set to ", viewOnly);
+
+      // Get user ID
+      const userIdFromContext = res.data?.user?.id;
+      if (userIdFromContext) {
+        setUserId(userIdFromContext.toString());
+        console.log("User ID:", userIdFromContext);
+      }
+
+      // Get theme
+      const col = res.data['theme'];
+      console.log("Initial theme: ", col);
+      updateTheme(col);
+
+      setLoading(false);
+    }).catch(err => {
+      console.error("Error fetching context: ", err);
+      setLoading(false);
+    });
+
+    // Listen for theme changes
+    const unsubscribe = monday.listen('context', res => {
+      const updatedTheme = res.data['theme'];
+      console.log("Updated theme: ", updatedTheme);
+      updateTheme(updatedTheme);
+    });
+
+    return () => unsubscribe();
+  }, []);
+
+  if (loading) {
+    return (
+      <div style={{ 
+        backgroundColor: bgCol, 
+        color: fontCol,
+        minHeight: '100vh',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center'
+      }}>
+        <div style={{ textAlign: 'center' }}>
+          <i className="fas fa-spinner fa-spin fa-3x" />
+          <div style={{ marginTop: '16px', fontSize: '18px' }}>
+            Loading CalSync...
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div style={{ backgroundColor: bgCol, minHeight: '100vh' }}>
+      {/* Header */}
+      <div style={{ 
+        padding: '16px 24px',
+        borderBottom: `1px solid ${fontCol}22`,
+        backgroundColor: bgCol
+      }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+          <img 
+            src="/calendar-icon.png" 
+            alt="CalSync Logo" 
+            style={{ height: '40px', width: '40px' }}
+            onError={(e) => {
+              e.target.style.display = 'none';
+            }}
+          />
+          <div>
+            <div style={{ 
+              fontSize: '18px', 
+              fontWeight: 'bold', 
+              color: fontCol 
+            }}>
+              CalSync - Appointments to monday.com
+            </div>
+            <div style={{ 
+              fontSize: '12px', 
+              color: fontCol, 
+              opacity: 0.7 
+            }}>
+              by Satisfaction Drivers
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Main Content */}
+      {isViewOnly ? (
+        <ViewPage fontCol={fontCol} bgCol={bgCol} />
+      ) : userId ? (
+        <ConfigurationPanel 
+          userId={userId}
+          fontCol={fontCol}
+          bgCol={bgCol}
+        />
+      ) : (
+        <div style={{ 
+          padding: '40px', 
+          textAlign: 'center',
+          color: fontCol
+        }}>
+          <i className="fas fa-exclamation-triangle fa-2x" style={{ marginBottom: '16px' }} />
+          <div>Unable to get user information. Please reload the app.</div>
+        </div>
+      )}
+    </div>
+  );
 };
 
-function App() {
-  const [context, setContext] = useState(null);
-  const [userId, setUserId] = useState('');
-  const [status, setStatus] = useState(null);
-  const [mondayStatus, setMondayStatus] = useState(null);
-  const [boards, setBoards] = useState([]);
-  const [boardId, setBoardId] = useState('');
-  const [calendars, setCalendars] = useState([]);
-  const [calendarId, setCalendarId] = useState('');
-  const [columnMappings, setColumnMappings] = useState({});
-  const [loading, setLoading] = useState(false);
-
-  useEffect(() => {
-    monday.get('context').then(({ data }) => {
-      setContext(data);
-      setUserId(String(data?.user?.id || data?.userId || ''));
-      if (data?.boardId) setBoardId(String(data.boardId));
-    });
-  }, []);
-
-  const api = useMemo(() => {
-    return axios.create({ baseURL: BACKEND_URL });
-  }, []);
-
-  const refreshStatuses = React.useCallback(async () => {
-    if (!userId) return;
-    console.log('Refreshing statuses for user:', userId);
-    const [g, m, s] = await Promise.all([
-      api.get(`/auth/status/${userId}`).then(r => r.data).catch(() => ({ authenticated: false })),
-      api.get(`/auth/monday/status/${userId}`).then(r => r.data).catch(() => ({ authenticated: false })),
-      api.get(`/api/sync-status/${userId}`).then(r => r.data).catch(() => ({})),
-    ]);
-    console.log('Google status:', g);
-    console.log('Monday status:', m);
-    setStatus(g);
-    setMondayStatus(m);
-    if (s?.hasConfig) {
-      const cfg = await api.get(`/api/sync-config/${userId}`).then(r => r.data.config).catch(() => null);
-      if (cfg) {
-        setBoardId(String(cfg.boardId || ''));
-        setCalendarId(String(cfg.calendarId || ''));
-        setColumnMappings(cfg.columnMappings || {});
-      }
-    }
-  }, [userId, api]);
-
-  useEffect(() => {
-    const onMessage = (e) => {
-      console.log('Received postMessage:', e.data);
-      if (!e?.data?.type) return;
-      if (e.data.type === 'GOOGLE_AUTH_SUCCESS') {
-        console.log('Google auth success, refreshing...');
-        refreshStatuses();
-      }
-      if (e.data.type === 'MONDAY_AUTH_SUCCESS') {
-        console.log('Monday auth success, refreshing...');
-        refreshStatuses();
-      }
-    };
-    window.addEventListener('message', onMessage);
-    return () => window.removeEventListener('message', onMessage);
-  }, [refreshStatuses]);
-
-  useEffect(() => { refreshStatuses(); }, [refreshStatuses]);
-
-  const connectGoogle = () => openPopup(`${BACKEND_URL}/auth/google?userId=${encodeURIComponent(userId)}`);
-  const connectMonday = () => openPopup(`${BACKEND_URL}/auth/monday?userId=${encodeURIComponent(userId)}`);
-
-  const loadBoards = async () => {
-    if (!userId) return;
-    const res = await api.get(`/api/boards`, { params: { userId } });
-    setBoards(res.data.boards || []);
-  };
-
-  const loadCalendars = async () => {
-    if (!userId) return;
-    const res = await api.get(`/api/calendars/${userId}`);
-    setCalendars(res.data.calendars || []);
-  };
-
-  const loadColumns = async (id) => {
-    if (!userId || !id) return { columns: [] };
-    const res = await api.get(`/api/boards/${id}`, { params: { userId } });
-    return res.data.board || { columns: [] };
-  };
-
-  const saveConfig = async () => {
-    setLoading(true);
-    try {
-      await api.post('/api/sync-config', {
-        userId,
-        config: { boardId, calendarId, columnMappings }
-      });
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const startSync = async () => {
-    setLoading(true);
-    try {
-      await api.post('/api/start-sync', { userId });
-      await refreshStatuses();
-    } finally { setLoading(false); }
-  };
-
-  const stopSync = async () => {
-    setLoading(true);
-    try {
-      await api.post('/api/stop-sync', { userId });
-      await refreshStatuses();
-    } finally { setLoading(false); }
-  };
-
-  return (
-    <div style={{ padding: 16, fontFamily: 'Inter, sans-serif' }}>
-      <h2>Google Appointments Sync</h2>
-      {!userId && <p>Loading context…</p>}
-
-      <section style={{ marginBottom: 16 }}>
-        <h3>1. Connect Accounts</h3>
-        <div style={{ display: 'flex', gap: 8 }}>
-          <button onClick={connectGoogle} disabled={!userId}>
-            {status?.authenticated ? 'Google Connected' : 'Connect Google'}
-          </button>
-          <button onClick={connectMonday} disabled={!userId}>
-            {mondayStatus?.authenticated ? 'Monday Connected' : 'Connect Monday'}
-          </button>
-        </div>
-      </section>
-
-      <section style={{ marginBottom: 16 }}>
-        <h3>2. Choose Board & Calendar</h3>
-        <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-          <button onClick={loadBoards} disabled={!mondayStatus?.authenticated}>Load Boards</button>
-          <select value={boardId} onChange={(e) => setBoardId(e.target.value)}>
-            <option value="">Select board</option>
-            {boards.map(b => (<option key={b.id} value={b.id}>{b.name}</option>))}
-          </select>
-          <button onClick={loadCalendars} disabled={!status?.authenticated}>Load Calendars</button>
-          <select value={calendarId} onChange={(e) => setCalendarId(e.target.value)}>
-            <option value="">Select calendar</option>
-            {calendars.map(c => (<option key={c.id} value={c.id}>{c.summary}</option>))}
-          </select>
-        </div>
-      </section>
-
-      <section style={{ marginBottom: 16 }}>
-        <h3>3. Map Fields</h3>
-        <FieldMapper boardId={boardId} loadColumns={loadColumns} value={columnMappings} onChange={setColumnMappings} />
-        <button onClick={saveConfig} disabled={!boardId || !calendarId || loading}>Save Configuration</button>
-      </section>
-
-      <section style={{ marginBottom: 16 }}>
-        <h3>4. Start Sync</h3>
-        <div style={{ display: 'flex', gap: 8 }}>
-          <button onClick={startSync} disabled={loading}>Start</button>
-          <button onClick={stopSync} disabled={loading}>Stop</button>
-        </div>
-      </section>
-
-      <section>
-        <h3>Status</h3>
-        <pre style={{ background: '#f6f6f6', padding: 12 }}>
-          {JSON.stringify({ status, mondayStatus }, null, 2)}
-        </pre>
-      </section>
-    </div>
-  );
-}
-
-function FieldMapper({ boardId, loadColumns, value, onChange }) {
-  const [columns, setColumns] = useState([]);
-
-  useEffect(() => {
-    (async () => {
-      if (!boardId) { setColumns([]); return; }
-      const board = await loadColumns(boardId);
-      setColumns(board.columns || []);
-    })();
-  }, [boardId]);
-
-  const choose = (field, columnId) => onChange({ ...value, [field]: columnId || null });
-
-  const options = (columns || []).map(c => (<option key={c.id} value={c.id}>{c.title} ({c.type})</option>));
-  const Field = ({ label, field }) => (
-    <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-      <label style={{ width: 180 }}>{label}</label>
-      <select value={value[field] || ''} onChange={(e) => choose(field, e.target.value)}>
-        <option value="">—</option>
-        {options}
-      </select>
-    </div>
-  );
-
-  return (
-    <div style={{ display: 'grid', gap: 8 }}>
-      <Field label="Event title" field="eventTitle" />
-      <Field label="Start" field="eventStart" />
-      <Field label="End" field="eventEnd" />
-      <Field label="Attendee name" field="attendeeName" />
-      <Field label="Attendee email" field="attendeeEmail" />
-      <Field label="Status" field="eventStatus" />
-      <Field label="Description" field="eventDescription" />
-      <Field label="Location" field="eventLocation" />
-      <Field label="Event URL" field="eventUrl" />
-      <Field label="External ID (text column)" field="externalId" />
-    </div>
-  );
-}
-
 export default App;
+
+
+
 
 
