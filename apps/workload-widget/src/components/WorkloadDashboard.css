@@ -1,0 +1,258 @@
+.workload-dashboard {
+  padding: 20px;
+  min-height: 100vh;
+}
+
+.dashboard-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.dashboard-header h2 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 600;
+}
+
+.sync-button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  background-color: #0085ff;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.sync-button:hover:not(:disabled) {
+  background-color: #0073e6;
+}
+
+.sync-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.sync-icon {
+  font-size: 18px;
+  display: inline-block;
+  animation: rotate 1s linear infinite;
+}
+
+@keyframes rotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.sync-button:not(:disabled) .sync-icon {
+  animation: none;
+}
+
+.workload-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.person-card {
+  background-color: white;
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+  transition: box-shadow 0.2s;
+}
+
+.person-card:hover {
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+}
+
+.person-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 20px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.person-header:hover {
+  background-color: #f6f7fb;
+}
+
+.person-header.overloaded {
+  border-left: 4px solid #d83a52;
+  background-color: #fff4f5;
+}
+
+.person-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.person-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  font-size: 16px;
+}
+
+.person-details {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.person-name {
+  font-size: 16px;
+  font-weight: 600;
+  color: #323338;
+}
+
+.person-stats {
+  font-size: 13px;
+  color: #676879;
+}
+
+.workload-info {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.overload-badge {
+  padding: 4px 12px;
+  background-color: #d83a52;
+  color: white;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.workload-value {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.workload-number {
+  font-size: 24px;
+  font-weight: 700;
+  color: #323338;
+}
+
+.workload-label {
+  font-size: 12px;
+  color: #676879;
+}
+
+.expand-icon {
+  font-size: 12px;
+  color: #676879;
+  transition: transform 0.2s;
+}
+
+.expand-icon.expanded {
+  transform: rotate(180deg);
+}
+
+.task-list {
+  border-top: 1px solid #e6e9ef;
+  background-color: #f6f7fb;
+}
+
+.task-list-header {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 16px;
+  padding: 12px 20px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #676879;
+  text-transform: uppercase;
+  border-bottom: 1px solid #e6e9ef;
+}
+
+.task-item {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 16px;
+  padding: 12px 20px;
+  cursor: pointer;
+  transition: background-color 0.2s;
+  border-bottom: 1px solid #e6e9ef;
+}
+
+.task-item:last-child {
+  border-bottom: none;
+}
+
+.task-item:hover {
+  background-color: #ffffff;
+}
+
+.task-name {
+  font-size: 14px;
+  color: #323338;
+  font-weight: 500;
+}
+
+.task-effort {
+  font-size: 14px;
+  color: #0085ff;
+  font-weight: 600;
+}
+
+.task-date {
+  font-size: 14px;
+  color: #676879;
+}
+
+.loading-state,
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 300px;
+  color: #676879;
+}
+
+.spinner {
+  width: 40px;
+  height: 40px;
+  border: 4px solid #e6e9ef;
+  border-top-color: #0085ff;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin-bottom: 16px;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.error-state {
+  padding: 20px;
+  background-color: #fff4f5;
+  border: 1px solid #d83a52;
+  border-radius: 8px;
+  color: #d83a52;
+  margin: 20px;
+}
